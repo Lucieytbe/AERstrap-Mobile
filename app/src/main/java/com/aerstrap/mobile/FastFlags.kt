@@ -8,7 +8,37 @@ object FastFlags{
   "Equilibre" to mapOf("DFIntDebugFRMQualityLevelOverride" to "5","DFFlagTextureQualityOverrideEnabled" to "true","DFIntTextureQualityOverride" to "2","FIntFRMMaxGrassDistance" to "64","FIntFRMMinGrassDistance" to "8"),
   "Test Vulkan" to mapOf("FFlagDebugGraphicsPreferVulkan" to "true"),
   "Test OpenGL" to mapOf("FFlagDebugGraphicsPreferOpenGL" to "true"))
- fun toJson(flags:Map<String,String>):String{val o=JSONObject();flags.forEach{entry-> val k=entry.key; val v=entry.value;o.put(k,when(v){"true"->true;"false"->false;else->v.toIntOrNull()?:v})};return o.toString(2)}
- fun parse(text:String):Map<String,String>{val o=JSONObject(text);val m=mutableMapOf<String,String>();o.keys().forEach{k->m[k]=o.get(k).toString()};return m}
- fun check(flags:Map<String,String>):List<String>=flags.keys.map{k->if(k in allowlist)"Allowliste 2025-09-29: $k" else "Ignore par Roblox / hors allowlist: $k"}
+    fun toJson(flags: Map<String, String>): String {
+        val o = JSONObject()
+        flags.forEach { entry ->
+            val k = entry.key
+            val v = entry.value
+            val value: Any = when (v) {
+                "true" -> true
+                "false" -> false
+                else -> v.toIntOrNull() ?: v
+            }
+            o.put(k, value)
+        }
+        return o.toString(2)
+    }
+
+    fun parse(text: String): Map<String, String> {
+        val o = JSONObject(text)
+        val m = mutableMapOf<String, String>()
+        o.keys().forEach { k ->
+            m[k] = o.get(k).toString()
+        }
+        return m
+    }
+
+    fun check(flags: Map<String, String>): List<String> {
+        return flags.keys.map { k ->
+            if (k in allowlist) {
+                "Allowliste 2025-09-29: $k"
+            } else {
+                "Ignore par Roblox / hors allowlist: $k"
+            }
+        }
+    }
 }
