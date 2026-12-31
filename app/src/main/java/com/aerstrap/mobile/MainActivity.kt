@@ -9,8 +9,8 @@ class MainActivity:Activity(){
   val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(32,32,32,32)}
   root.addView(TextView(this).apply{text="AERstrap Mobile";textSize=28f})
   root.addView(TextView(this).apply{text="Roblox FastFlags sans root, Shizuku requis pour appliquer"})
-  editor=EditText(this).apply{minLines=10;text=FastFlags.toJson(FastFlags.presets["Stable 60 A21s"]!!)}
-  FastFlags.presets.forEach{(name,flags)->root.addView(Button(this).apply{text=name;setOnClickListener{editor.setText(FastFlags.toJson(flags));log.text="Preset chargé: $name"}})}
+  editor=EditText(this).apply{minLines=10;setText(FastFlags.toJson(FastFlags.presets["Stable 60 A21s"]!!))}
+  FastFlags.presets.forEach{entry-> val name=entry.key; val flags=entry.value;root.addView(Button(this).apply{text=name;setOnClickListener{editor.setText(FastFlags.toJson(flags));log.text="Preset chargé: $name"}})}
   root.addView(editor)
   root.addView(Button(this).apply{text="Vérifier compatibilité";setOnClickListener{try{log.text=FastFlags.check(FastFlags.parse(editor.text.toString())).joinToString("\n")}catch(e:Exception){log.text="JSON invalide: ${e.message}"}}})
   root.addView(Button(this).apply{text="Sauvegarder profil";setOnClickListener{File(filesDir,"profile.json").writeText(editor.text.toString());log.text="Profil sauvegardé localement"}})
