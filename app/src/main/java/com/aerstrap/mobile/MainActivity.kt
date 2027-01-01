@@ -143,6 +143,11 @@ class MainActivity : Activity() {
                 }
             } else {
                 Thread {
+                    val backupNote = try {
+                        val before = service.readClientAppSettings()
+                        if (before.isNullOrBlank() || before.startsWith("ERREUR")) "Sauvegarde auto: aucune (lecture impossible)"
+                        else "Sauvegarde auto: " + store.saveBackup(before).name
+                    } catch (e: Exception) { "Sauvegarde auto impossible: " + e.message }
                     val result = try {
                         service.writeClientAppSettings(json)
                     } catch (e: Exception) {
@@ -150,7 +155,7 @@ class MainActivity : Activity() {
                     }
                     runOnUiThread {
                         log.text = validation.summary() +
-                            "\nAppliquer via UserService : " + result
+                            "\n" + backupNote + "\nAppliquer via UserService : " + result
                     }
                 }.start()
             }
@@ -234,5 +239,100 @@ class MainActivity : Activity() {
             }
             runOnUiThread { log.text = text }
         }.start()
+    }
+
+    private fun sectionTitle(text: String): TextView = TextView(this).apply {
+        this.text = text; textSize = 18f; setPadding(0, 28, 0, 8)
+    }
+
+    private fun record(action: String, detail: String) {
+        try { store.appendHistory(action, detail) } catch (_: Exception) { }
+        runOnUiThread { if (::historyView.isInitialized) refreshStoreViews() }
+    }
+
+    private fun refreshStoreViews() {
+        val backups = store.listBackups()
+        backupView.text = if (backups.isEmpty()) "Aucune sauvegarde locale. Une sauvegarde est aussi creee automatiquement avant chaque application."
+            else backups.size.toString() + " sauvegarde(s) locale(s). Derniere : " + backups.first().name + " (" + backups.first().length() + " octets)"
+        val lines = store.history()
+        historyView.text = if (lines.isEmpty()) "Aucun historique pour le moment." else lines.joinToString("\n")
+    }
+
+    private fun showLog(message: String) { runOnUiThread { log.text = message } }
+
+    private fun backupCurrent() {
+        ShizukuBridge.bindUserService(this) { service ->
+            if (service == null) { showLog("Sauvegarde impossible : UserService Shizuku indisponible."); record("Sauvegarde", "echec UserService indisponible") }
+            else Thread {
+                try {
+                    val current = service.readClientAppSettings()
+                    if (current.isNullOrBlank() || current.startsWith("ERREUR")) throw IllegalStateException(current ?: "lecture vide")
+                    val file = store.saveBackup(current)
+                    showLog("Sauvegarde creee : " + file.name + " (" + file.length() + " octets)")
+                    record("Sauvegarde", file.name)
+                } catch (e: Exception) { showLog("Sauvegarde impossible : " + e.message); record("Sauvegarde", "echec " + e.message) }
+            }.start()
+        }
+    }
+
+    private fun restoreLatest() {
+        val backup = store.latestBackup()
+        if (backup == null) { log.text = "Aucune sauvegarde a restaurer."; return }
+        val raw = try { backup.readText() } catch (e: Exception) { log.text = "Sauvegarde illisible : " + e.message; return }
+        ShizukuBridge.bindUserService(this) { service ->
+            if (service == null) { showLog("Restauration impossible : UserService Shizuku indisponible."); record("Restauration", "echec UserService indisponible") }
+            else Thread {
+                try {
+                    val before = service.readClientAppSettings()
+                    val safety = if (!before.isNullOrBlank() && !before.startsWith("ERREUR")) store.saveBackup(before).name else "aucune"
+                    val result = service.writeClientAppSettings(raw)
+                    val after = service.readClientAppSettings()
+                    val verified = try { FastFlags.parse(raw) == FastFlags.parse(after ?: "") } catch (_: Exception) { raw.trim() == (after ?: "").trim() }
+                    showLog("Restauration de " + backup.name + "\nSauvegarde de securite : " + safety + "\nEcriture : " + result + "\nVerification relecture : " + if (verified) "OK, contenu identique" else "ECHEC, contenu different")
+                    record("Restauration", backup.name + if (verified) " verifiee" else " NON verifiee")
+                } catch (e: Exception) { showLog("Restauration impossible : " + e.message); record("Restauration", "echec " + e.message) }
+            }.start()
+        }
+    }
+
+    private fun exportProfile() {
+        try {
+            val flags = FastFlags.parse(editor.text.toString())
+            pendingProfileJson = ProfileCodec.encode("Profil AERstrap", flags, System.currentTimeMillis())
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"
+                putExtra(Intent.EXTRA_TITLE, "aerstrap-profil.json")
+            }
+            startActivityForResult(intent, 4101)
+        } catch (e: Exception) { log.text = "Export impossible : " + e.message; record("Export profil", "echec " + e.message) }
+    }
+
+    private fun importProfile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+        }
+        startActivityForResult(intent, 4102)
+    }
+
+    @Deprecated("Resultats SAF")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri: Uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        try {
+            if (requestCode == 4101) {
+                val json = pendingProfileJson ?: throw IllegalStateException("aucun profil en attente")
+                contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } ?: throw IllegalStateException("flux de sortie absent")
+                log.text = "Profil exporte vers " + uri
+                record("Export profil", uri.toString())
+            } else if (requestCode == 4102) {
+                val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: throw IllegalStateException("flux d'entree absent")
+                val profile = ProfileCodec.decode(text)
+                editor.setText(FastFlags.toJson(profile.flags))
+                log.text = "Profil importe : " + profile.name + " (" + profile.flags.size + " flag(s)). Verifiez puis Appliquer."
+                record("Import profil", profile.name + " (" + profile.flags.size + " flags)")
+            }
+        } catch (e: Exception) { log.text = "Operation profil impossible : " + e.message; record("Profil", "echec " + e.message) }
     }
 }
