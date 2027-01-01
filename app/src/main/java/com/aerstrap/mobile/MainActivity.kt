@@ -1,4 +1,12 @@
 package com.aerstrap.mobile
+import android.content.Context
+import android.content.IntentFilter
+import android.os.Build
+import android.os.BatteryManager
+import android.app.ActivityManager
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.SeekBar
 import android.text.TextUtils
 import android.widget.Switch
 import android.text.style.ForegroundColorSpan
@@ -32,6 +40,9 @@ class MainActivity : Activity() {
     private lateinit var lastResultView: TextView
     private val pageCards = mutableMapOf<String, List<View>>()
     private val navButtons = mutableMapOf<String, MutableList<Button>>()
+    private lateinit var flagTable: LinearLayout
+    private lateinit var systemView: TextView
+    private lateinit var sessionView: TextView
     private val presetButtons = mutableMapOf<String, Pair<Button, CharSequence>>()
     private lateinit var diagnosticView: TextView
     private lateinit var editor: EditText
@@ -51,10 +62,9 @@ class MainActivity : Activity() {
         root.addView(leftColumn); root.addView(rightColumn)
         // En-tete
         val header = card().apply { background = gradient() }
-        header.addView(TextView(this).apply { text = "Royal Boost FPS"; textSize = 24f; setTextColor(c("#FFFFFF")); typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) })
-        header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
+                header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.5.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.6.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -62,13 +72,13 @@ class MainActivity : Activity() {
         header.addView(lastResultView)
         leftColumn.addView(header)
         // Diagnostic
-        val diagCard = card(); diagCard.addView(cardTitle("🩺 Diagnostic", "#FFD54F"))
+        val diagCard = card(); diagCard.addView(cardTitle("✚ Diagnostic", "#FFD54F"))
         diagnosticView = monoText(); diagCard.addView(diagnosticView)
-        diagCard.addView(neonButton(true, "#FFD54F").apply { text = detailedText("🔄 Actualiser le diagnostic", "Shizuku - Roblox - appareil"); setOnClickListener { refreshDiagnostic() } })
-        diagCard.addView(neonButton(false, "#FFD54F").apply { text = detailedText("🔐 Permission Shizuku", "Autoriser l ecriture ClientAppSettings"); setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
+        diagCard.addView(neonButton(true, "#FFD54F").apply { text = detailedText("↻ Actualiser le diagnostic", "Shizuku - Roblox - appareil"); setOnClickListener { refreshDiagnostic() } })
+        diagCard.addView(neonButton(false, "#FFD54F").apply { text = detailedText("⚿ Permission Shizuku", "Autoriser l ecriture ClientAppSettings"); setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
         leftColumn.addView(diagCard)
         // Presets
-        val presetCard = card(); presetCard.addView(cardTitle("🎛️ 1 - Presets", "#C62828"))
+        val presetCard = card(); presetCard.addView(cardTitle("◆ 1 - Presets", "#C62828"))
         presetCard.addView(bodyText("Test Ciel Gris = 1 seul flag (FFlagDebugSkyGray), pour verifier si Roblox applique les flags sans autre changement."))
         editor = EditText(this).apply {
             minLines = 10; gravity = Gravity.TOP; textSize = 12f; typeface = Typeface.MONOSPACE
@@ -91,47 +101,47 @@ class MainActivity : Activity() {
         }
         leftColumn.addView(presetCard)
         // Editeur + actions
-        val editorCard = card(); editorCard.addView(cardTitle("📝 2 - Éditeur JSON", "#D4AF37"))
+        val editorCard = card(); editorCard.addView(cardTitle("✎ 2 - Éditeur JSON", "#D4AF37"))
         editor.setText(FastFlags.toJson(FastFlags.presets.getValue("Stable 60 A21s")))
         editorCard.addView(editor)
-        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("✅ Valider JSON / allowlist", "Controle flags avant application"); setOnClickListener {
+        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("✓ Valider JSON / allowlist", "Controle flags avant application"); setOnClickListener {
             try { val flags = FastFlags.parse(editor.text.toString()); log.text = FastFlags.validate(flags).summary() }
             catch (e: Exception) { log.text = "JSON invalide : " + e.message }
         } })
-        editorCard.addView(neonButton(true, "#D4AF37").apply { text = detailedText("⚡ Appliquer", "Sauvegarde auto - ecriture - relecture"); setOnClickListener { applyHybrid() } })
-        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("🎮 Vérifier Roblox", "Package officiel com.roblox.client"); setOnClickListener {
+        editorCard.addView(neonButton(true, "#D4AF37").apply { text = detailedText("★ Appliquer", "Sauvegarde auto - ecriture - relecture"); setOnClickListener { applyHybrid() } })
+        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("▶ Vérifier Roblox", "Package officiel com.roblox.client"); setOnClickListener {
             log.text = RobloxCheck.status(this@MainActivity).summary() + "\n" + ShizukuBridge.diagnostic(this@MainActivity).summary()
             refreshDiagnostic()
         } })
-        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("👀 Lire ClientAppSettings", "Relu depuis Roblox, sans modifier"); setOnClickListener { readCurrent() } })
-        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("📊 Benchmarks", "CPU - memoire - stockage"); setOnClickListener { runBenchmarks() } })
+        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("◉ Lire ClientAppSettings", "Relu depuis Roblox, sans modifier"); setOnClickListener { readCurrent() } })
+        editorCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("▦ Benchmarks", "CPU - memoire - stockage"); setOnClickListener { runBenchmarks() } })
         rightColumn.addView(editorCard)
         // Sauvegarde
-        val backupCard = card(); backupCard.addView(cardTitle("💾 3 - Sauvegarde", "#FFD54F"))
+        val backupCard = card(); backupCard.addView(cardTitle("▣ 3 - Sauvegarde", "#FFD54F"))
         backupView = bodyText(""); backupCard.addView(backupView)
-        backupCard.addView(neonButton(true, "#FFD54F").apply { text = detailedText("💾 Sauvegarder", "Copie locale datee, 10 max"); setOnClickListener { backupCurrent() } })
-        backupCard.addView(neonButton(false, "#FFD54F").apply { text = detailedText("↩️ Restaurer sauvegarde", "Sauvegarde de securite puis relecture"); setOnClickListener { restoreLatest() } })
+        backupCard.addView(neonButton(true, "#FFD54F").apply { text = detailedText("▣ Sauvegarder", "Copie locale datee, 10 max"); setOnClickListener { backupCurrent() } })
+        backupCard.addView(neonButton(false, "#FFD54F").apply { text = detailedText("↩ Restaurer sauvegarde", "Sauvegarde de securite puis relecture"); setOnClickListener { restoreLatest() } })
         rightColumn.addView(backupCard)
         // Profil
-        val profileCard = card(); profileCard.addView(cardTitle("👤 4 - Profil", "#FF5252"))
+        val profileCard = card(); profileCard.addView(cardTitle("● 4 - Profil", "#FF5252"))
         profileCard.addView(bodyText("Profil JSON aerstrap-profile v1. Les flags hors allowlist sont refuses a l'import."))
-        profileCard.addView(neonButton(false, "#FF5252").apply { text = detailedText("📤 Exporter profil", "Format aerstrap-profile v1"); setOnClickListener { exportProfile() } })
-        profileCard.addView(neonButton(false, "#FF5252").apply { text = detailedText("📥 Importer profil", "Hors allowlist refuse"); setOnClickListener { importProfile() } })
+        profileCard.addView(neonButton(false, "#FF5252").apply { text = detailedText("↑ Exporter profil", "Format aerstrap-profile v1"); setOnClickListener { exportProfile() } })
+        profileCard.addView(neonButton(false, "#FF5252").apply { text = detailedText("↓ Importer profil", "Hors allowlist refuse"); setOnClickListener { importProfile() } })
         rightColumn.addView(profileCard)
         // Historique
-        val historyCard = card(); historyCard.addView(cardTitle("🕘 5 - Historique", "#D4AF37"))
+        val historyCard = card(); historyCard.addView(cardTitle("◷ 5 - Historique", "#D4AF37"))
         historyView = monoText(); historyCard.addView(historyView)
         historyCard.addView(neonButton(false, "#D4AF37").apply { text = detailedText("Effacer l historique", "Journal local uniquement"); setOnClickListener { store.clearHistory(); refreshStoreViews() } })
         rightColumn.addView(historyCard)
         // Journal
-        val logCard = card(); logCard.addView(cardTitle("📜 Journal", "#D4AF37"))
+        val logCard = card(); logCard.addView(cardTitle("≡ Journal", "#D4AF37"))
         log = monoText(); log.text = "Pret. Choisis un preset, valide, puis Appliquer."; logCard.addView(log)
         rightColumn.addView(logCard)
         refreshStoreViews()
         refreshDiagnostic()
         val trustCard = card()
         trustCard.addView(cardTitle(
-            "🛡️ Confiance & vérification",
+            "✓ Confiance & vérification",
             "#D4AF37"))
         trustCard.addView(bodyText(
             "✓ Sauvegarde automatique avant"
@@ -150,24 +160,24 @@ class MainActivity : Activity() {
         leftColumn.addView(trustCard)
         val launchCard = card()
         launchCard.addView(cardTitle(
-            "🚀 Lancement", "#C62828"))
+            "▲ Lancement", "#C62828"))
         launchCard.addView(
             neonButton(true, "#C62828").apply {
             text = detailedText(
-                "▶️ Launch Roblox",
+                "▶ Launch Roblox",
                 "Ouvrir le jeu officiel")
             setOnClickListener { openRoblox() } })
         launchCard.addView(
             neonButton(false, "#D4AF37").apply {
             text = detailedText(
-                "⚙️ Configure Settings",
+                "⚙ Configure Settings",
                 "FastFlag Settings et presets")
             setOnClickListener {
                 showPage("FastFlags") } })
         leftColumn.addView(launchCard)
         val toggleCard = card()
         toggleCard.addView(cardTitle(
-            "🔘 FastFlag Settings",
+            "● FastFlag Settings",
             "#D4AF37"))
         toggleCard.addView(toggleRow(
             "Ciel gris",
@@ -184,22 +194,129 @@ class MainActivity : Activity() {
         rightColumn.addView(toggleCard)
         val stateCard = card()
         stateCard.addView(cardTitle(
-            "🚦 État des flags", "#D4AF37"))
+            "● État des flags", "#D4AF37"))
         stateCard.addView(bodyText(
-            "🟡 Non vérifié : rien n a été"
+            "● Non vérifié : rien n a été"
             + " relu après écriture."))
         stateCard.addView(bodyText(
-            "🟢 Appliqué - relu vérifié :"
+            "● Appliqué - relu vérifié :"
             + " fichier relu identique."))
         stateCard.addView(bodyText(
-            "🔴 Non appliqué / invalide :"
+            "● Non appliqué / invalide :"
             + " aucune écriture confirmée."))
         stateCard.addView(bodyText(
-            "📦 Sections : diagnostic, presets,"
+            "▣ Sections : diagnostic, presets,"
             + " éditeur, backup, profil,"
             + " historique, journal."))
         leftColumn.addView(stateCard)
-        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, presetCard, toggleCard, editorCard, backupCard, profileCard, historyCard, logCard)
+        val profileCard2 = card()
+        profileCard2.addView(cardTitle(
+            "★ Profils rapides", "#C62828"))
+        FastFlags.presets.keys.forEach { name ->
+            profileCard2.addView(
+                neonButton(false, "#D4AF37")
+                .apply {
+                text = detailedText(
+                    "★ " + name,
+                    "Charger ce profil")
+                setOnClickListener {
+                    val flags =
+                        FastFlags.presets[name]
+                    if (flags != null) {
+                        editor.setText(
+                            FastFlags.toJson(flags))
+                        markActivePreset(name)
+                        refreshFlagTable()
+                        setState(
+                            "PROFIL CHARGÉ", name) } } }) }
+        leftColumn.addView(profileCard2)
+        val sliderCard = card()
+        sliderCard.addView(cardTitle(
+            "◆ Réglages fins", "#D4AF37"))
+        val qualityLabel = bodyText(
+            "Qualité FRM : 2 / 10")
+        sliderCard.addView(qualityLabel)
+        sliderCard.addView(SeekBar(this)
+            .apply { max = 10; progress = 2
+            setOnSeekBarChangeListener(
+                object :
+                SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(
+                    b: SeekBar?, v: Int,
+                    fromUser: Boolean) {
+                    qualityLabel.text =
+                        "Qualité FRM : " + v
+                        + " / 10"
+                    if (fromUser) try {
+                        val m = FastFlags.parse(
+                            editor.text.toString())
+                            .toMutableMap()
+                        m["DFIntDebugFRM"
+                            + "QualityLevelOverride"] =
+                            v.toString()
+                        editor.setText(
+                            FastFlags.toJson(m))
+                        refreshFlagTable()
+                        setState(
+                            "MODIFIÉ - NON APPLIQUÉ",
+                            "Qualité FRM " + v)
+                    } catch (e: Exception) {} }
+                override fun onStartTrackingTouch(
+                    b: SeekBar?) {}
+                override fun onStopTrackingTouch(
+                    b: SeekBar?) {} }) })
+        sliderCard.addView(bodyText(
+            "Plus bas = plus de FPS,"
+            + " image plus simple."))
+        rightColumn.addView(sliderCard)
+        val tableCard = card()
+        tableCard.addView(cardTitle(
+            "▦ FastFlag editor - tableau",
+            "#D4AF37"))
+        flagTable = LinearLayout(this)
+            .apply { orientation =
+                LinearLayout.VERTICAL }
+        tableCard.addView(flagTable)
+        tableCard.addView(
+            neonButton(false, "#D4AF37")
+            .apply { text = detailedText(
+                "↻ Actualiser le tableau",
+                "Depuis l éditeur JSON")
+            setOnClickListener {
+                refreshFlagTable() } })
+        rightColumn.addView(tableCard)
+        val systemCard = card()
+        systemCard.addView(cardTitle(
+            "⚙ Diagnostic système",
+            "#D4AF37"))
+        systemView = monoText()
+        systemCard.addView(systemView)
+        sessionView = monoText()
+        systemCard.addView(sessionView)
+        systemCard.addView(
+            neonButton(false, "#D4AF37")
+            .apply { text = detailedText(
+                "↻ Actualiser système",
+                "RAM - batterie - température")
+            setOnClickListener {
+                refreshSystem() } })
+        rightColumn.addView(systemCard)
+        val modsCard = card()
+        modsCard.addView(cardTitle(
+            "◆ Mods & apparence", "#C62828"))
+        listOf("Textures personnalisées",
+            "Overlay FPS", "Thèmes avancés")
+            .forEach { name ->
+            val row = toggleRow(name,
+                "Bientôt - non fonctionnel",
+                "FFlagDebugSkyGray")
+            row.alpha = 0.55f
+            modsCard.addView(row) }
+        modsCard.addView(bodyText(
+            "⚠ Placeholders honnêtes :"
+            + " aucun effet pour le moment."))
+        rightColumn.addView(modsCard)
+        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
             launchCard, presetCard,
             toggleCard, editorCard)
@@ -235,19 +352,20 @@ class MainActivity : Activity() {
                 dp(88),
                 ViewGroup.LayoutParams.MATCH_PARENT)
             }
+        sideRail.addView(chip("◆ M", "#D4AF37"))
         sideRail.addView(bodyText("☰ MENU"))
         sideRail.addView(
-            navBtn("🏠 Accueil", "Home"))
+            navBtn("⌂ Accueil", "Home"))
         sideRail.addView(
-            navBtn("🎮 Jeu", "Game"))
+            navBtn("▶ Jeu", "Game"))
         sideRail.addView(
-            navBtn("⚙️ Système", "System"))
+            navBtn("⚙ Système", "System"))
         sideRail.addView(
-            navBtn("🧩 Mods", "Mods"))
+            navBtn("◆ Mods", "Mods"))
         sideRail.addView(
-            navBtn("⚡ FastFlags", "FastFlags"))
+            navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "État honnête : appliqué,"
+            "★ v0.6.0 - État honnête :"
             + " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -280,7 +398,7 @@ class MainActivity : Activity() {
             setBackgroundColor(c("#111111"))
             setPadding(dp(8), dp(4),
                 dp(8), dp(4)) }
-        listOf("🏠 Home", "🎮 Game",
+        listOf("⌂ Home", "▶ Game",
             "System", "Mods").forEach { page ->
             val b = navBtn(page, page)
             b.layoutParams =
@@ -294,7 +412,7 @@ class MainActivity : Activity() {
         outer.addView(
             neonButton(true, "#C62828").apply {
             text = detailedText(
-                "🔥 EXPLOSER LES PERFORMANCES",
+                "★ EXPLOSER LES PERFORMANCES",
                 "Ultra Low-End - backup -"
                 + " appliquer - relire - Roblox")
             textSize = 19f; minHeight = dp(72)
@@ -306,6 +424,7 @@ class MainActivity : Activity() {
                     dp(8), dp(16), dp(14)) }
             setOnClickListener {
                 explodePerformances() } })
+        refreshFlagTable(); refreshSystem()
         showPage("Home")
         setContentView(outer)
         refreshDiagnostic()
@@ -368,7 +487,7 @@ class MainActivity : Activity() {
                         log.text = validation.summary() +
                             "\n" + backupNote + "\nAppliquer via UserService : " + result
                     setState(if (verified) "APPLIQUE - RELU VERIFIE" else "APPLIQUE - NON VERIFIE", result, if (verified) "#FFD54F" else "#FF5252")
-                    record("⚡ Appliquer", if (verified) "relu verifie" else "non verifie")
+                    record("★ Appliquer", if (verified) "relu verifie" else "non verifie")
                     onVerified?.invoke(verified)
                     }
                 }.start()
@@ -636,6 +755,96 @@ class MainActivity : Activity() {
                         e.message ?: "", "#FF5252")
                 } } })
         return row
+    }
+    private fun refreshFlagTable() {
+        if (!::flagTable.isInitialized)
+            return
+        flagTable.removeAllViews()
+        val flags = try { FastFlags.parse(
+            editor.text.toString()) }
+            catch (e: Exception) {
+                flagTable.addView(bodyText(
+                    "⚠ JSON invalide"))
+                return }
+        if (flags.isEmpty())
+            flagTable.addView(bodyText(
+                "Aucun flag."))
+        flags.toSortedMap().forEach { (k, v) ->
+            val row = LinearLayout(this)
+                .apply { orientation =
+                    LinearLayout.HORIZONTAL
+                    gravity =
+                        Gravity.CENTER_VERTICAL
+                    background = rounded(
+                        "#1F1F1F", "#6B5A2E", 10)
+                    setPadding(dp(10), dp(6),
+                        dp(10), dp(6)) }
+            row.addView(bodyText(
+                "◆ " + k).apply {
+                layoutParams =
+                    LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    2f) })
+            row.addView(chip(v, "#D4AF37"))
+            row.addView(
+                neonButton(false, "#C62828")
+                .apply { text = "✕"
+                    minHeight = dp(40)
+                    layoutParams =
+                        LinearLayout.LayoutParams(
+                        dp(52),
+                        ViewGroup.LayoutParams.WRAP_CONTENT)
+                    setOnClickListener {
+                        val m = flags.toMutableMap()
+                        m.remove(k)
+                        editor.setText(
+                            FastFlags.toJson(m))
+                        refreshFlagTable()
+                        setState(
+                            "MODIFIÉ - NON APPLIQUÉ",
+                            k + " retiré") } })
+            flagTable.addView(row) }
+    }
+    private fun refreshSystem() {
+        if (!::systemView.isInitialized)
+            return
+        val am = getSystemService(
+            Context.ACTIVITY_SERVICE)
+            as ActivityManager
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        val freeMb = mi.availMem / 1048576
+        val totalMb = mi.totalMem / 1048576
+        val bm = getSystemService(
+            Context.BATTERY_SERVICE)
+            as BatteryManager
+        val pct = bm.getIntProperty(
+            BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val intent = registerReceiver(null,
+            IntentFilter(
+                Intent.ACTION_BATTERY_CHANGED))
+        val temp = (intent?.getIntExtra(
+            BatteryManager.EXTRA_TEMPERATURE, 0)
+            ?: 0) / 10.0
+        systemView.text =
+            "▣ " + Build.MANUFACTURER
+            + " " + Build.MODEL
+            + " - Android "
+            + Build.VERSION.RELEASE
+            + "\n◆ RAM libre : " + freeMb
+            + " / " + totalMb + " Mo"
+            + "\n▰ Batterie : " + pct + " %"
+            + "\n▲ Temp. batterie : "
+            + temp + " °C"
+        if (::sessionView.isInitialized)
+            sessionView.text =
+                "◷ Session en cours\n"
+                + "▣ Sauvegardes : "
+                + store.listBackups().size
+                + "\n≡ Historique : "
+                + store.history(100).size
+                + " entrées"
     }
     private fun sectionTitle(text: String): TextView = TextView(this).apply {
         this.text = text; textSize = 18f; setPadding(0, 28, 0, 8)

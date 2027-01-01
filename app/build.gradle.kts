@@ -1,6 +1,6 @@
 plugins{id("com.android.application");id("org.jetbrains.kotlin.android")}
 android{namespace="com.aerstrap.mobile";compileSdk=34
-defaultConfig{applicationId="com.aerstrap.mobile";minSdk=26;targetSdk=34;versionCode=7;versionName="0.5.1"}
+defaultConfig{applicationId="com.aerstrap.mobile";minSdk=26;targetSdk=34;versionCode=8;versionName="0.6.0"}
 buildTypes{release{isMinifyEnabled=false}}
 buildFeatures{aidl=true};compileOptions{sourceCompatibility=JavaVersion.VERSION_17;targetCompatibility=JavaVersion.VERSION_17}
 kotlinOptions{jvmTarget="17"}}
