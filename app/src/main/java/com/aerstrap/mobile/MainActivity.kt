@@ -308,17 +308,17 @@ class MainActivity : Activity() {
         listOf("Textures personnalisées",
             "Overlay FPS", "Thèmes avancés")
             .forEach { name ->
-            val row = toggleRow(name,
-                "Bientôt - non fonctionnel",
-                "FFlagDebugSkyGray")
-            row.alpha = 0.55f
-            row.isEnabled = false
+            val row = neonButton(false, "#D4AF37").apply { text = detailedText(name,
+                "Actif en 1.2.0",
+                "Ouvrir") }
+            row.alpha = 1f
+            row.isEnabled = true
             for (i in 0 until row.childCount) {
-                row.getChildAt(i).isEnabled = false }
-            modsCard.addView(row) }
+                row.getChildAt(i).isEnabled = true }
+            row.setOnClickListener { when (name) { "Textures personnalisées" -> AdvancedMods.textureDialog(this, editor) { ok, msg -> setState(if (ok) "BOOST" else "INFO", msg) }; "Thèmes avancés" -> AdvancedMods.themeDialog(this); else -> { getSharedPreferences("aerstrap", MODE_PRIVATE).edit().putBoolean("overlay_fps", true).apply(); if (OverlayControls.canDraw(this)) OverlayControls.start(this) else OverlayControls.requestOverlay(this) } } }; modsCard.addView(row) }
         modsCard.addView(bodyText(
-            "⚠ Placeholders honnêtes :" +
-            " aucun effet pour le moment."))
+            "Actifs : textures allowlist, overlay honnête, thèmes." +
+            " Touche un bouton pour ouvrir."))
         rightColumn.addView(modsCard)
         val settingsCard = card()
         settingsCard.addView(cardTitle(
