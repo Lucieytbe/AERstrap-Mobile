@@ -11,3 +11,7 @@ Build: Android Studio ou Gradle wrapper + JDK17 + Android SDK34. APK non publié
 - Historique local (100 entrees max, effacable).
 - Import/export profil JSON aerstrap-profile v1 (hors allowlist refuse a l import).
 - UI en sections numerotees. Audit : docs/audit-masterstrap-2027-01-01.md
+
+## Lot 0.3.0 - Interface neon
+- Refonte sombre neon : en-tete degrade, cartes sections, boutons presets lisibles, diagnostic colore, journal mono.
+- Fonctions 0.2.0 inchangees.
