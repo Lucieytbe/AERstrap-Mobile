@@ -827,24 +827,24 @@ class MainActivity : Activity() {
         val temp = (intent?.getIntExtra(
             BatteryManager.EXTRA_TEMPERATURE, 0)
             ?: 0) / 10.0
-        systemView.text =
-            "▣ " + Build.MANUFACTURER
-            + " " + Build.MODEL
-            + " - Android "
-            + Build.VERSION.RELEASE
-            + "\n◆ RAM libre : " + freeMb
-            + " / " + totalMb + " Mo"
-            + "\n▰ Batterie : " + pct + " %"
-            + "\n▲ Temp. batterie : "
-            + temp + " °C"
+        systemView.text = listOf(
+            "RAM libre : " + freeMb,
+            "RAM totale : " + totalMb,
+            "Batterie : " + pct + " %",
+            "Temp. batterie : " + temp
+                + " C")
+            .joinToString("
+")
         if (::sessionView.isInitialized)
-            sessionView.text =
-                "◷ Session en cours\n"
-                + "▣ Sauvegardes : "
-                + store.listBackups().size
-                + "\n≡ Historique : "
-                + store.history(100).size
-                + " entrées"
+            sessionView.text = listOf(
+                "Session en cours",
+                "Sauvegardes : "
+                    + store.listBackups().size,
+                "Historique : "
+                    + store.history(100).size
+                    + " entrees")
+                .joinToString("
+")
     }
     private fun sectionTitle(text: String): TextView = TextView(this).apply {
         this.text = text; textSize = 18f; setPadding(0, 28, 0, 8)
