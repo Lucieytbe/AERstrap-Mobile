@@ -76,6 +76,7 @@ object ShizukuBridge {
 
     private var userService: IUserService? = null
     private var userServiceArgs: Shizuku.UserServiceArgs? = null
+    private var onConnected: ((IUserService?) -> Unit)? = null
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -84,6 +85,8 @@ object ShizukuBridge {
             } else {
                 null
             }
+            onConnected?.invoke(userService)
+            onConnected = null
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -91,9 +94,16 @@ object ShizukuBridge {
         }
     }
 
-    fun bindUserService(context: Context): Boolean {
+    fun bindUserService(
+        context: Context,
+        callback: ((IUserService?) -> Unit)? = null
+    ): Boolean {
         if (!permissionGranted()) return false
-        if (userService != null) return true
+        if (userService != null) {
+            callback?.invoke(userService)
+            return true
+        }
+        onConnected = callback
         val args = Shizuku.UserServiceArgs(
             ComponentName(context, UserService::class.java)
         )

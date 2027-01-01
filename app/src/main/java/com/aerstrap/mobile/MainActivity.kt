@@ -7,6 +7,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var diagnosticView: TextView
@@ -75,6 +76,11 @@ class MainActivity : Activity() {
             }
         })
 
+        root.addView(Button(this).apply {
+            text = "Appliquer (hybride)"
+            setOnClickListener { applyHybrid() }
+        })
+
         root.addView(log)
 
         setContentView(ScrollView(this).apply { addView(root) })
@@ -90,5 +96,61 @@ class MainActivity : Activity() {
 
     private fun refreshDiagnostic() {
         diagnosticView.text = ShizukuBridge.diagnostic(this).summary()
+    }
+
+    private fun applyHybrid() {
+        val flags = try {
+            FastFlags.parse(editor.text.toString())
+        } catch (e: Exception) {
+            log.text = "Erreur JSON: " + e.message
+            return
+        }
+        val validation = FastFlags.validate(flags)
+        if (!validation.valid) {
+            log.text = validation.summary() + "\nApplication refusée."
+            return
+        }
+        val json = FastFlags.toJson(flags)
+        val diagnostic = ShizukuBridge.diagnostic(this)
+        if (!diagnostic.ready) {
+            log.text = validation.summary() + "\n" +
+                diagnostic.summary() + "\n" + exportLocal(json)
+            return
+        }
+        log.text = validation.summary() + "\nConnexion au UserService..."
+        val started = ShizukuBridge.bindUserService(this) { service ->
+            if (service == null) {
+                runOnUiThread {
+                    log.text = "UserService indisponible.\n" + exportLocal(json)
+                }
+            } else {
+                Thread {
+                    val result = try {
+                        service.writeClientAppSettings(json)
+                    } catch (e: Exception) {
+                        "ERREUR: " + e.message
+                    }
+                    runOnUiThread {
+                        log.text = validation.summary() +
+                            "\nAppliquer via UserService : " + result
+                    }
+                }.start()
+            }
+        }
+        if (!started) {
+            log.text = "Bind UserService refusé.\n" + exportLocal(json)
+        }
+    }
+
+    private fun exportLocal(json: String): String {
+        return try {
+            val dir = File(getExternalFilesDir(null), "ClientSettings")
+            dir.mkdirs()
+            val file = File(dir, "ClientAppSettings.json")
+            file.writeText(json)
+            "Export local (hybride) : " + file.absolutePath
+        } catch (e: Exception) {
+            "ERREUR export local: " + e.message
+        }
     }
 }

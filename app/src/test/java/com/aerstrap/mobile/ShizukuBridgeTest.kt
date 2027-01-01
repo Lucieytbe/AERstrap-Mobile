@@ -27,3 +27,18 @@ class ShizukuBridgeTest {
         assertTrue(d.summary().contains("Permission Shizuku accordée : NON"))
     }
 }
+
+class FastFlagsValidateTest {
+    @org.junit.Test
+    fun presetValide() {
+        val v = FastFlags.validate(FastFlags.presets["Stable 60 A21s"]!!)
+        org.junit.Assert.assertTrue(v.valid)
+    }
+
+    @org.junit.Test
+    fun flagInconnuBloque() {
+        val v = FastFlags.validate(mapOf("FFlagInconnuXYZ" to "true"))
+        org.junit.Assert.assertFalse(v.valid)
+        org.junit.Assert.assertTrue(v.summary().contains("BLOQUÉ"))
+    }
+}

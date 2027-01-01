@@ -41,4 +41,29 @@ object FastFlags{
             }
         }
     }
+
+    data class Validation(
+        val allowedKeys: List<String>,
+        val unknownKeys: List<String>
+    ) {
+        val valid: Boolean
+            get() = unknownKeys.isEmpty() && allowedKeys.isNotEmpty()
+
+        fun summary(): String {
+            return if (valid) {
+                "Validation allowlist : OK (" + allowedKeys.size + " flags)"
+            } else if (allowedKeys.isEmpty() && unknownKeys.isEmpty()) {
+                "Validation allowlist : aucun flag"
+            } else {
+                "Validation allowlist : BLOQUÉ, hors allowlist : " +
+                    unknownKeys.joinToString(", ")
+            }
+        }
+    }
+
+    fun validate(flags: Map<String, String>): Validation {
+        val allowed = flags.keys.filter { k -> k in allowlist }
+        val unknown = flags.keys.filter { k -> k !in allowlist }
+        return Validation(allowedKeys = allowed, unknownKeys = unknown)
+    }
 }
