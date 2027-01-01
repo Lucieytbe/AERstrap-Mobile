@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.6.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.7.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         diagCard.addView(neonButton(false, "#FFD54F").apply { text = detailedText("⚿ Permission Shizuku", "Autoriser l ecriture ClientAppSettings"); setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
         leftColumn.addView(diagCard)
         // Presets
-        val presetCard = card(); presetCard.addView(cardTitle("◆ 1 - Presets", "#C62828"))
+        val presetCard = card(); presetCard.addView(cardTitle("● 1 - Presets", "#C62828"))
         presetCard.addView(bodyText("Test Ciel Gris = 1 seul flag (FFlagDebugSkyGray), pour verifier si Roblox applique les flags sans autre changement."))
         editor = EditText(this).apply {
             minLines = 10; gravity = Gravity.TOP; textSize = 12f; typeface = Typeface.MONOSPACE
@@ -232,7 +232,7 @@ class MainActivity : Activity() {
         leftColumn.addView(profileCard2)
         val sliderCard = card()
         sliderCard.addView(cardTitle(
-            "◆ Réglages fins", "#D4AF37"))
+            "● Réglages fins", "#D4AF37"))
         val qualityLabel = bodyText(
             "Qualité FRM : 2 / 10")
         sliderCard.addView(qualityLabel)
@@ -303,7 +303,7 @@ class MainActivity : Activity() {
         rightColumn.addView(systemCard)
         val modsCard = card()
         modsCard.addView(cardTitle(
-            "◆ Mods & apparence", "#C62828"))
+            "● Mods & apparence", "#C62828"))
         listOf("Textures personnalisées",
             "Overlay FPS", "Thèmes avancés")
             .forEach { name ->
@@ -311,6 +311,9 @@ class MainActivity : Activity() {
                 "Bientôt - non fonctionnel",
                 "FFlagDebugSkyGray")
             row.alpha = 0.55f
+            row.isEnabled = false
+            for (i in 0 until row.childCount) {
+                row.getChildAt(i).isEnabled = false }
             modsCard.addView(row) }
         modsCard.addView(bodyText(
             "⚠ Placeholders honnêtes :" +
@@ -352,7 +355,6 @@ class MainActivity : Activity() {
                 dp(88),
                 ViewGroup.LayoutParams.MATCH_PARENT)
             }
-        sideRail.addView(chip("◆", "#D4AF37"))
         sideRail.addView(bodyText("☰ MENU"))
         sideRail.addView(
             navBtn("⌂ Accueil", "Home"))
@@ -361,11 +363,11 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("⚙ Système", "System"))
         sideRail.addView(
-            navBtn("◆ Mods", "Mods"))
+            navBtn("● Mods", "Mods"))
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.6.1 - État honnête :" +
+            "★ v0.7.0 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -432,6 +434,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        try { if (::flagTable.isInitialized) {
+            refreshFlagTable() } }
+        catch (e: Exception) { }
+        try { if (::systemView.isInitialized) {
+            refreshSystem() } }
+        catch (e: Exception) { }
         if (::diagnosticView.isInitialized) {
             refreshDiagnostic()
         }
@@ -619,7 +627,7 @@ class MainActivity : Activity() {
             .apply { rightMargin = dp(8) }
     }
     private fun neonButton(primary: Boolean = false, accent: String = "#D4AF37"): Button = Button(this).apply {
-        isAllCaps = false; textSize = 14f; minHeight = dp(56); gravity = Gravity.CENTER
+        isAllCaps = false; textSize = 15f; minHeight = dp(60); gravity = Gravity.CENTER
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         setTextColor(c(if (primary || accent == "#C62828" || accent == "#FF5252") "#FFFFFF" else "#140A00"))
         background = if (primary) gradient() else rounded(accent, accent, 14)
@@ -780,7 +788,7 @@ class MainActivity : Activity() {
                     setPadding(dp(10), dp(6),
                         dp(10), dp(6)) }
             row.addView(bodyText(
-                "◆ " + k).apply {
+                "● " + k).apply {
                 layoutParams =
                     LinearLayout.LayoutParams(
                     0,
