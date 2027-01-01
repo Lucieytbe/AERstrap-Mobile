@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var flagTable: LinearLayout
     private lateinit var systemView: TextView
     private lateinit var sessionView: TextView
+    private lateinit var shizukuStateView: TextView
     private val presetButtons = mutableMapOf<String, Pair<Button, CharSequence>>()
     private lateinit var diagnosticView: TextView
     private lateinit var editor: EditText
@@ -64,7 +65,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.9.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.9.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -398,7 +399,81 @@ class MainActivity : Activity() {
                         "PROFIL CHARGÉ",
                         "Stable 60 A21s") } } })
         leftColumn.addView(settingsCard)
-        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, settingsCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
+        val shizukuCard = card()
+        shizukuCard.addView(cardTitle(
+            "⚿ Connexion Shizuku", "#D4AF37"))
+        shizukuStateView = monoText()
+        shizukuCard.addView(shizukuStateView)
+        shizukuCard.addView(
+            neonButton(true, "#C62828")
+            .apply { text = detailedText(
+                "⚿ CONNECTER SHIZUKU",
+                "Installer - démarrer - autoriser")
+            textSize = 20f; minHeight = dp(84)
+            setOnClickListener {
+                val d =
+                    ShizukuBridge.diagnostic(
+                        this@MainActivity)
+                refreshShizukuState()
+                when {
+                    d.ready -> {
+                        ShizukuBridge
+                            .bindUserService(
+                                this@MainActivity) {
+                                service ->
+                            runOnUiThread {
+                                refreshShizukuState()
+                                if (service != null) {
+                                    setState(
+                                        "SHIZUKU CONNECTÉ",
+                                        "Service vérifié") }
+                                else { setState(
+                                    "SHIZUKU NON CONNECTÉ",
+                                    "Service indisponible") } } } }
+                    !d.installed -> {
+                        setState(
+                            "SHIZUKU ABSENT",
+                            "Installe Shizuku officiel")
+                        try { startActivity(Intent(
+                            Intent.ACTION_VIEW,
+                            android.net.Uri.parse(
+                                "market://details?id="
+                                + "moe.shizuku.privileged.api"))) }
+                        catch (e: Exception) { } }
+                    !d.active -> {
+                        setState(
+                            "SHIZUKU INACTIF",
+                            "Ouvre Shizuku et Start")
+                        val launch = packageManager
+                            .getLaunchIntentForPackage(
+                                "moe.shizuku.privileged.api")
+                        if (launch != null) {
+                            startActivity(launch) } }
+                    else -> {
+                        setState(
+                            "PERMISSION SHIZUKU",
+                            "Autorise AERstrap")
+                        ShizukuBridge
+                            .requestPermission() } } } })
+        shizukuCard.addView(bodyText(
+            "Guide : 1 Installer Shizuku officiel."
+            + " 2 Ouvrir Shizuku, démarrer via"
+            + " débogage sans fil. 3 Revenir ici,"
+            + " CONNECTER SHIZUKU, autoriser."))
+        shizukuCard.addView(
+            neonButton(false, "#D4AF37")
+            .apply { text = detailedText(
+                "↻ Vérifier Shizuku",
+                "Installé - actif - permission")
+            setOnClickListener {
+                refreshShizukuState()
+                setState("SHIZUKU",
+                    ShizukuBridge.diagnostic(
+                        this@MainActivity)
+                        .summary()) } })
+        leftColumn.addView(shizukuCard)
+        refreshShizukuState()
+        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, shizukuCard, settingsCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
             launchCard, presetCard,
             toggleCard, editorCard)
@@ -446,7 +521,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.9.0 - État honnête :" +
+            "★ v0.9.1 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -517,7 +592,7 @@ class MainActivity : Activity() {
         taskbar.addView(chip(
             "● Prêt", "#D4AF37"))
         taskbar.addView(chip(
-            "★ v0.9.0", "#3A3A3A"))
+            "★ v0.9.1", "#3A3A3A"))
         outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
@@ -543,6 +618,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        refreshShizukuState()
         try { if (::flagTable.isInitialized) {
             refreshFlagTable() } }
         catch (e: Exception) { }
@@ -923,6 +999,17 @@ class MainActivity : Activity() {
                             k + " retiré") } })
             flagTable.addView(row) }
     }
+    private fun refreshShizukuState() {
+        if (!::shizukuStateView.isInitialized) return
+        val d = ShizukuBridge.diagnostic(this)
+        fun mark(ok: Boolean) = if (ok) "✓" else "✕"
+        shizukuStateView.text = listOf(
+            mark(d.installed) + " Installé",
+            mark(d.active) + " Actif",
+            mark(d.permissionGranted)
+                + " Permission accordée",
+            mark(d.ready) + " Connecté")
+            .joinToString(10.toChar().toString()) }
     private fun refreshSystem() {
         if (!::systemView.isInitialized)
             return
