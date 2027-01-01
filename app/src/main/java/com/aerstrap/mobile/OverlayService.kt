@@ -136,7 +136,7 @@ try {
 val svc = ShizukuBridge.connect(this)
 if (svc == null) { setStatus("Shizuku non prêt. Ouvre AERstrap, autorise Shizuku, puis réessaie."); return@Thread }
 val flags = FastFlags.presets[name] ?: run { setStatus("Preset introuvable: " + name); return@Thread }
-val result = svc.writeClientSettings(JSONObject(flags).toString())
+val result = svc.writeClientSettings(FastFlags.toJson(flags))
 setStatus(name + " : " + result + " Redémarre Roblox pour l'effet.")
 } catch (e: Exception) { setStatus("Échec " + name + " : " + (e.message ?: e.javaClass.simpleName)) }
 }.start()
