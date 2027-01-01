@@ -46,7 +46,7 @@ class MainActivity : Activity() {
         val diagCard = card(); diagCard.addView(cardTitle("DIAGNOSTIC", "#69F0AE"))
         diagnosticView = monoText(); diagCard.addView(diagnosticView)
         diagCard.addView(neonButton(true).apply { text = "Actualiser le diagnostic"; setOnClickListener { refreshDiagnostic() } })
-        diagCard.addView(neonButton().apply { text = "Demander la permission Shizuku"; setOnClickListener { ShizukuBridge.requestPermission(this@MainActivity); refreshDiagnostic() } })
+        diagCard.addView(neonButton().apply { text = "Demander la permission Shizuku"; setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
         root.addView(diagCard)
         // Presets
         val presetCard = card(); presetCard.addView(cardTitle("1 - PRESETS", "#00E5FF"))
