@@ -182,6 +182,23 @@ class MainActivity : Activity() {
             "FFlagDebugGraphicsPreferVulkan",
             "FFlagDebugGraphicsPreferVulkan"))
         rightColumn.addView(toggleCard)
+        val stateCard = card()
+        stateCard.addView(cardTitle(
+            "🚦 État des flags", "#D4AF37"))
+        stateCard.addView(bodyText(
+            "🟡 Non vérifié : rien n a été"
+            + " relu après écriture."))
+        stateCard.addView(bodyText(
+            "🟢 Appliqué - relu vérifié :"
+            + " fichier relu identique."))
+        stateCard.addView(bodyText(
+            "🔴 Non appliqué / invalide :"
+            + " aucune écriture confirmée."))
+        stateCard.addView(bodyText(
+            "📦 Sections : diagnostic, presets,"
+            + " éditeur, backup, profil,"
+            + " historique, journal."))
+        leftColumn.addView(stateCard)
         pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, presetCard, toggleCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
             launchCard, presetCard,
@@ -232,23 +249,6 @@ class MainActivity : Activity() {
         sideRail.addView(bodyText(
             "État honnête : appliqué,"
             + " relu ou non vérifié."))
-        val stateCard = card()
-        stateCard.addView(cardTitle(
-            "🚦 État des flags", "#D4AF37"))
-        stateCard.addView(bodyText(
-            "🟡 Non vérifié : rien n a été"
-            + " relu après écriture."))
-        stateCard.addView(bodyText(
-            "🟢 Appliqué - relu vérifié :"
-            + " fichier relu identique."))
-        stateCard.addView(bodyText(
-            "🔴 Non appliqué / invalide :"
-            + " aucune écriture confirmée."))
-        stateCard.addView(bodyText(
-            "📦 Sections : diagnostic, presets,"
-            + " éditeur, backup, profil,"
-            + " historique, journal."))
-        leftColumn.addView(stateCard)
         val outer = LinearLayout(this).apply {
             orientation =
                 LinearLayout.VERTICAL
