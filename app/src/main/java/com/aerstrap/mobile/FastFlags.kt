@@ -2,7 +2,7 @@ package com.aerstrap.mobile
 import org.json.JSONObject
 object FastFlags{
  val allowlist=setOf("DFIntCSGLevelOfDetailSwitchingDistance","DFIntCSGLevelOfDetailSwitchingDistanceL12","DFIntCSGLevelOfDetailSwitchingDistanceL23","DFIntCSGLevelOfDetailSwitchingDistanceL34","DFIntDebugFRMQualityLevelOverride","DFFlagTextureQualityOverrideEnabled","DFIntTextureQualityOverride","FIntDebugForceMSAASamples","FFlagDebugSkyGray","DFFlagDebugPauseVoxelizer","FIntFRMMaxGrassDistance","FIntFRMMinGrassDistance","FFlagDebugGraphicsPreferVulkan","FFlagDebugGraphicsPreferOpenGL","FFlagDebugGraphicsPreferD3D11","DFFlagDisableDPIScale","FFlagHandleAltEnterFullscreenManually","FIntGrassMovementReducedMotionFactor")
- val presets=mapOf("Test Ciel Gris (1 flag)" to mapOf("FFlagDebugSkyGray" to "true"),
+ val presets=mapOf("Ciel Gris" to mapOf("FFlagDebugSkyGray" to "true"),
   "Stable 60 A21s" to mapOf("DFIntDebugFRMQualityLevelOverride" to "2","DFFlagTextureQualityOverrideEnabled" to "true","DFIntTextureQualityOverride" to "1","FIntFRMMaxGrassDistance" to "24","FIntFRMMinGrassDistance" to "0","FIntDebugForceMSAASamples" to "1"),
   "Ultra low-end" to mapOf("DFIntDebugFRMQualityLevelOverride" to "1","DFFlagTextureQualityOverrideEnabled" to "true","DFIntTextureQualityOverride" to "0","FIntFRMMaxGrassDistance" to "0","FIntFRMMinGrassDistance" to "0","FFlagDebugSkyGray" to "true","DFFlagDebugPauseVoxelizer" to "true","FIntDebugForceMSAASamples" to "1"),
   "Equilibre" to mapOf("DFIntDebugFRMQualityLevelOverride" to "5","DFFlagTextureQualityOverrideEnabled" to "true","DFIntTextureQualityOverride" to "2","FIntFRMMaxGrassDistance" to "64","FIntFRMMinGrassDistance" to "8"),
