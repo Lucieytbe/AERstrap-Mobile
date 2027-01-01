@@ -9,7 +9,7 @@ import org.junit.Test
 
 class ProfileStoreTest {
     @Test fun presetCielGrisUnSeulFlag() {
-        val preset = FastFlags.presets["Test Ciel Gris (1 flag)"]
+        val preset = FastFlags.presets["Ciel Gris"]
         assertEquals(mapOf("FFlagDebugSkyGray" to "true"), preset)
         assertTrue(FastFlags.validate(preset!!).valid)
     }
