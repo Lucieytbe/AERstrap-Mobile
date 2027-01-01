@@ -144,19 +144,19 @@ class MainActivity : Activity() {
             "✓ Confiance & vérification",
             "#D4AF37"))
         trustCard.addView(bodyText(
-            "✓ Sauvegarde automatique avant"
-            + " chaque application."))
+            "✓ Sauvegarde automatique avant" +
+            " chaque application."))
         trustCard.addView(bodyText(
-            "✓ Allowlist stricte : seuls les"
-            + " flags connus sont écrits."))
+            "✓ Allowlist stricte : seuls les" +
+            " flags connus sont écrits."))
         trustCard.addView(bodyText(
-            "✓ Relecture après écriture :"
-            + " état appliqué, relu ou"
-            + " non vérifié, sans promesse."))
+            "✓ Relecture après écriture :" +
+            " état appliqué, relu ou" +
+            " non vérifié, sans promesse."))
         trustCard.addView(bodyText(
-            "Roblox peut ignorer certains"
-            + " flags côté serveur : le preset"
-            + " Ciel Gris sert à le mesurer."))
+            "Roblox peut ignorer certains" +
+            " flags côté serveur : le preset" +
+            " Ciel Gris sert à le mesurer."))
         leftColumn.addView(trustCard)
         val launchCard = card()
         launchCard.addView(cardTitle(
@@ -196,18 +196,18 @@ class MainActivity : Activity() {
         stateCard.addView(cardTitle(
             "● État des flags", "#D4AF37"))
         stateCard.addView(bodyText(
-            "● Non vérifié : rien n a été"
-            + " relu après écriture."))
+            "● Non vérifié : rien n a été" +
+            " relu après écriture."))
         stateCard.addView(bodyText(
-            "● Appliqué - relu vérifié :"
-            + " fichier relu identique."))
+            "● Appliqué - relu vérifié :" +
+            " fichier relu identique."))
         stateCard.addView(bodyText(
-            "● Non appliqué / invalide :"
-            + " aucune écriture confirmée."))
+            "● Non appliqué / invalide :" +
+            " aucune écriture confirmée."))
         stateCard.addView(bodyText(
-            "▣ Sections : diagnostic, presets,"
-            + " éditeur, backup, profil,"
-            + " historique, journal."))
+            "▣ Sections : diagnostic, presets," +
+            " éditeur, backup, profil," +
+            " historique, journal."))
         leftColumn.addView(stateCard)
         val profileCard2 = card()
         profileCard2.addView(cardTitle(
@@ -245,14 +245,14 @@ class MainActivity : Activity() {
                     b: SeekBar?, v: Int,
                     fromUser: Boolean) {
                     qualityLabel.text =
-                        "Qualité FRM : " + v
-                        + " / 10"
+                        "Qualité FRM : " + v +
+                        " / 10"
                     if (fromUser) try {
                         val m = FastFlags.parse(
                             editor.text.toString())
                             .toMutableMap()
-                        m["DFIntDebugFRM"
-                            + "QualityLevelOverride"] =
+                        m["DFIntDebugFRM" +
+                            "QualityLevelOverride"] =
                             v.toString()
                         editor.setText(
                             FastFlags.toJson(m))
@@ -266,8 +266,8 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(
                     b: SeekBar?) {} }) })
         sliderCard.addView(bodyText(
-            "Plus bas = plus de FPS,"
-            + " image plus simple."))
+            "Plus bas = plus de FPS," +
+            " image plus simple."))
         rightColumn.addView(sliderCard)
         val tableCard = card()
         tableCard.addView(cardTitle(
@@ -313,8 +313,8 @@ class MainActivity : Activity() {
             row.alpha = 0.55f
             modsCard.addView(row) }
         modsCard.addView(bodyText(
-            "⚠ Placeholders honnêtes :"
-            + " aucun effet pour le moment."))
+            "⚠ Placeholders honnêtes :" +
+            " aucun effet pour le moment."))
         rightColumn.addView(modsCard)
         pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
@@ -365,8 +365,8 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.6.0 - État honnête :"
-            + " relu ou non vérifié."))
+            "★ v0.6.0 - État honnête :" +
+            " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
                 LinearLayout.VERTICAL
@@ -413,8 +413,8 @@ class MainActivity : Activity() {
             neonButton(true, "#C62828").apply {
             text = detailedText(
                 "★ EXPLOSER LES PERFORMANCES",
-                "Ultra Low-End - backup -"
-                + " appliquer - relire - Roblox")
+                "Ultra Low-End - backup -" +
+                " appliquer - relire - Roblox")
             textSize = 19f; minHeight = dp(72)
             layoutParams =
                 LinearLayout.LayoutParams(
@@ -831,17 +831,17 @@ class MainActivity : Activity() {
             "RAM libre : " + freeMb,
             "RAM totale : " + totalMb,
             "Batterie : " + pct + " %",
-            "Temp. batterie : " + temp
-                + " C")
+            "Temp. batterie : " + temp +
+                " C")
             .joinToString(10.toChar().toString())
         if (::sessionView.isInitialized)
             sessionView.text = listOf(
                 "Session en cours",
-                "Sauvegardes : "
-                    + store.listBackups().size,
-                "Historique : "
-                    + store.history(100).size
-                    + " entrees")
+                "Sauvegardes : " +
+                    store.listBackups().size,
+                "Historique : " +
+                    store.history(100).size +
+                    " entrees")
                 .joinToString(10.toChar().toString())
     }
     private fun sectionTitle(text: String): TextView = TextView(this).apply {
