@@ -66,3 +66,23 @@ class FastFlagsAllowlistTest {
         }
     }
 }
+
+class RobloxCheckTest {
+    @org.junit.Test
+    fun comparaisonIdentique() {
+        val m = mapOf("A" to "1", "B" to "true")
+        org.junit.Assert.assertTrue(RobloxCheck.compareMaps(m, m).equal)
+    }
+
+    @org.junit.Test
+    fun comparaisonDifferences() {
+        val c = RobloxCheck.compareMaps(
+            mapOf("A" to "1", "B" to "2"),
+            mapOf("A" to "9", "C" to "3")
+        )
+        org.junit.Assert.assertFalse(c.equal)
+        org.junit.Assert.assertEquals(listOf("B"), c.missing)
+        org.junit.Assert.assertEquals(listOf("A"), c.different)
+        org.junit.Assert.assertEquals(listOf("C"), c.extra)
+    }
+}

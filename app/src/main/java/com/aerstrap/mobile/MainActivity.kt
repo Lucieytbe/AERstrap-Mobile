@@ -81,6 +81,19 @@ class MainActivity : Activity() {
             setOnClickListener { applyHybrid() }
         })
 
+        root.addView(Button(this).apply {
+            text = "Vérifier Roblox"
+            setOnClickListener {
+                log.text = RobloxCheck.status(this@MainActivity).summary() +
+                    "\n" + ShizukuBridge.diagnostic(this@MainActivity).summary()
+            }
+        })
+
+        root.addView(Button(this).apply {
+            text = "Lire ClientAppSettings actuel"
+            setOnClickListener { readCurrent() }
+        })
+
         root.addView(log)
 
         setContentView(ScrollView(this).apply { addView(root) })
@@ -151,6 +164,51 @@ class MainActivity : Activity() {
             "Export local (hybride) : " + file.absolutePath
         } catch (e: Exception) {
             "ERREUR export local: " + e.message
+        }
+    }
+
+    private fun readCurrent() {
+        val expected = try {
+            FastFlags.parse(editor.text.toString())
+        } catch (e: Exception) {
+            log.text = "Erreur JSON éditeur: " + e.message
+            return
+        }
+        val diagnostic = ShizukuBridge.diagnostic(this)
+        if (!diagnostic.ready) {
+            log.text = RobloxCheck.status(this).summary() + "\n" +
+                diagnostic.summary() +
+                "\nLecture impossible sans Shizuku prêt."
+            return
+        }
+        log.text = "Lecture via UserService..."
+        ShizukuBridge.bindUserService(this) { service ->
+            if (service == null) {
+                runOnUiThread { log.text = "UserService indisponible." }
+            } else {
+                Thread {
+                    val current = try {
+                        service.readClientAppSettings()
+                    } catch (e: Exception) {
+                        "ERREUR: " + e.message
+                    }
+                    val message = if (current.isBlank()) {
+                        "ClientAppSettings actuel : absent ou vide"
+                    } else if (current.startsWith("ERREUR")) {
+                        current
+                    } else {
+                        try {
+                            val actual = FastFlags.parse(current)
+                            RobloxCheck.compareMaps(expected, actual).summary() +
+                                "\n--- Actuel ---\n" + current
+                        } catch (e: Exception) {
+                            "Actuel illisible: " + e.message +
+                                "\n" + current
+                        }
+                    }
+                    runOnUiThread { log.text = message }
+                }.start()
+            }
         }
     }
 }
