@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.8.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.8.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -162,7 +162,7 @@ class MainActivity : Activity() {
         launchCard.addView(cardTitle(
             "▲ Lancement", "#C62828"))
         launchCard.addView(
-            neonButton(true, "#C62828").apply {
+            neonButton(true, "#FFFFFF").apply {
             text = detailedText(
                 "▶ Launch Roblox",
                 "Ouvrir le jeu officiel")
@@ -367,7 +367,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.8.0 - État honnête :" +
+            "★ v0.8.1 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -438,7 +438,7 @@ class MainActivity : Activity() {
         taskbar.addView(chip(
             "● Prêt", "#D4AF37"))
         taskbar.addView(chip(
-            "★ v0.8.0", "#3A3A3A"))
+            "★ v0.8.1", "#3A3A3A"))
         outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
@@ -447,7 +447,7 @@ class MainActivity : Activity() {
                 "★ EXPLOSER LES PERFORMANCES",
                 "Ultra Low-End - backup -" +
                 " appliquer - relire - Roblox")
-            textSize = 19f; minHeight = dp(72)
+            textSize = 19f; minHeight = dp(72); setTextColor(c("#000000"))
             layoutParams =
                 LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
