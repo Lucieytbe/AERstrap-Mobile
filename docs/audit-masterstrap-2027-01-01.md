@@ -5,11 +5,11 @@ Source : https://github.com/Masterstrap/Masterstrap (consulte sans modification)
 ## Constats verifies
 - Depot public sans code source applicatif : README, LICENSE, .github, image, icone. Aucune fonction verifiable depuis le depot.
 - Licence proprietaire : usage personnel non commercial ; copie, modification, redistribution, retro-ingenierie et usage commercial interdits sans autorisation ecrite. Aucune reutilisation dans AERstrap.
-- Releases : binaires Windows (zip/exe, ex. v3.4.2), pas d APK Android. Fonctions annoncees non verifiables faute de source.
-- Limites : ferme, Windows, confiance dans le binaire, pas de tests publics.
+- Releases v3.4.3 : Windows macOS Linux ; Android iOS annonces via site Play hors depot.
+- Limites : ferme, binaires, premium, pas de tests publics.
 
 ## Comparaison
-- Plateforme : Masterstrap Windows binaire / AERstrap Android Kotlin APK.
+- Plateforme : Masterstrap multiplateforme binaire ferme / AERstrap Android Kotlin APK.
 - Source : absente chez Masterstrap / publique chez AERstrap.
 - FastFlags : annonces non verifiables / presets, editeur JSON, allowlist, validation.
 - Application : non verifiable / Shizuku UserService lecture-ecriture ClientAppSettings.
