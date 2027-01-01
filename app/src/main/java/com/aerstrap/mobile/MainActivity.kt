@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.8.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.9.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -319,7 +319,86 @@ class MainActivity : Activity() {
             "⚠ Placeholders honnêtes :" +
             " aucun effet pour le moment."))
         rightColumn.addView(modsCard)
-        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
+        val settingsCard = card()
+        settingsCard.addView(cardTitle(
+            "⚙ Paramètres A21s recommandés",
+            "#D4AF37"))
+        settingsCard.addView(bodyText(
+            "Bons choix par défaut :"
+            + " Stable 60, qualité FRM 2."))
+        fun setFlagOption(
+            key: String, value: String,
+            label: String) {
+            try { val m = FastFlags.parse(
+                editor.text.toString())
+                .toMutableMap()
+            m[key] = value
+            editor.setText(FastFlags.toJson(m))
+            refreshFlagTable()
+            setState("MODIFIÉ - NON APPLIQUÉ",
+                label) }
+            catch (e: Exception) {
+                setState("NON APPLIQUÉ - JSON",
+                    label) } }
+        listOf(
+            Triple("FPS cible 30",
+                "DFIntTaskSchedulerTargetFps",
+                "30"),
+            Triple("FPS cible 60 recommandé",
+                "DFIntTaskSchedulerTargetFps",
+                "60"),
+            Triple("Qualité FRM 1 max FPS",
+                "DFIntDebugFRMQualityLevelOverride",
+                "1"),
+            Triple("Qualité FRM 2 recommandé",
+                "DFIntDebugFRMQualityLevelOverride",
+                "2"),
+            Triple("Qualité FRM 4 plus beau",
+                "DFIntDebugFRMQualityLevelOverride",
+                "4"))
+            .forEach { (label, key, value) ->
+            settingsCard.addView(
+                neonButton(false, "#D4AF37")
+                .apply { text = detailedText(
+                    "● " + label,
+                    key + " = " + value)
+                setOnClickListener {
+                    setFlagOption(key, value,
+                        label) } }) }
+        settingsCard.addView(
+            neonButton(false, "#C62828")
+            .apply { text = detailedText(
+                "✓ Valider les flags",
+                "Allowlist + valeurs")
+            setOnClickListener { try {
+                val v = FastFlags.validate(
+                    FastFlags.parse(
+                        editor.text.toString()))
+                setState("VALIDATION",
+                    v.summary()) }
+                catch (e: Exception) {
+                setState("VALIDATION",
+                    "JSON invalide") } } })
+        settingsCard.addView(
+            neonButton(false, "#C62828")
+            .apply { text = detailedText(
+                "↩ Revenir Stable 60 A21s",
+                "Choix par défaut sûr")
+            setOnClickListener {
+                val stable =
+                    FastFlags.presets[
+                        "Stable 60 A21s"]
+                if (stable != null) {
+                    editor.setText(
+                        FastFlags.toJson(stable))
+                    markActivePreset(
+                        "Stable 60 A21s")
+                    refreshFlagTable()
+                    setState(
+                        "PROFIL CHARGÉ",
+                        "Stable 60 A21s") } } })
+        leftColumn.addView(settingsCard)
+        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, settingsCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
             launchCard, presetCard,
             toggleCard, editorCard)
@@ -336,7 +415,7 @@ class MainActivity : Activity() {
             page: String): Button {
             val b = neonButton(false,
                 "#2A2A2A").apply {
-                text = label; textSize = 13f
+                text = label; textSize = 15f
                 minHeight = dp(48)
                 setOnClickListener {
                     showPage(page) } }
@@ -352,7 +431,7 @@ class MainActivity : Activity() {
                 dp(8), dp(12))
             layoutParams =
                 LinearLayout.LayoutParams(
-                dp(88),
+                dp(124),
                 ViewGroup.LayoutParams.MATCH_PARENT)
             }
         sideRail.addView(bodyText("☰ EXPLORATEUR"))
@@ -367,7 +446,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.8.1 - État honnête :" +
+            "★ v0.9.0 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -438,7 +517,7 @@ class MainActivity : Activity() {
         taskbar.addView(chip(
             "● Prêt", "#D4AF37"))
         taskbar.addView(chip(
-            "★ v0.8.1", "#3A3A3A"))
+            "★ v0.9.0", "#3A3A3A"))
         outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
@@ -447,7 +526,7 @@ class MainActivity : Activity() {
                 "★ EXPLOSER LES PERFORMANCES",
                 "Ultra Low-End - backup -" +
                 " appliquer - relire - Roblox")
-            textSize = 19f; minHeight = dp(72); setTextColor(c("#000000"))
+            textSize = 22f; minHeight = dp(84); setTextColor(c("#000000"))
             layoutParams =
                 LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -630,7 +709,7 @@ class MainActivity : Activity() {
         elevation = dp(4).toFloat()
     }
     private fun cardTitle(text: String, accent: String = "#D4AF37"): TextView = TextView(this).apply {
-        this.text = text; textSize = 15f; setTextColor(c("#FFFFFF"))
+        this.text = text; textSize = 18f; setTextColor(c("#FFFFFF"))
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         setPadding(0, 0, 0, dp(4))
         background = rounded("#1A0D0D", accent, 10)
@@ -639,25 +718,25 @@ class MainActivity : Activity() {
             .apply { bottomMargin = dp(10) }
     }
     private fun bodyText(text: String): TextView = TextView(this).apply {
-        this.text = text; textSize = 13f; setTextColor(c("#E8DCC0")); setLineSpacing(0f, 1.25f)
+        this.text = text; textSize = 15f; setTextColor(c("#E8DCC0")); setLineSpacing(0f, 1.25f)
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
     }
     private fun monoText(): TextView = TextView(this).apply {
-        textSize = 12f; setTextColor(c("#FFE9A8")); typeface = Typeface.MONOSPACE; setLineSpacing(0f, 1.3f)
+        textSize = 14f; setTextColor(c("#FFE9A8")); typeface = Typeface.MONOSPACE; setLineSpacing(0f, 1.3f)
         background = rounded("#0D0606", "#6B5A2E", 12); setPadding(dp(12), dp(12), dp(12), dp(12))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
     }
     private fun chip(text: String, accent: String): TextView = TextView(this).apply {
-        this.text = text; textSize = 11f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setTextColor(c(accent))
+        this.text = text; textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setTextColor(c(accent))
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         background = rounded("#1A0D0D", accent, 20); setPadding(dp(12), dp(5), dp(12), dp(5))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { rightMargin = dp(8) }
     }
     private fun neonButton(primary: Boolean = false, accent: String = "#D4AF37"): Button = Button(this).apply {
-        isAllCaps = false; textSize = 15f; minHeight = dp(60); gravity = Gravity.CENTER
+        isAllCaps = false; textSize = 17f; minHeight = dp(68); gravity = Gravity.CENTER
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         setTextColor(c(if (primary || accent == "#C62828" || accent == "#FF5252") "#FFFFFF" else "#140A00"))
         background = if (primary) gradient() else rounded(accent, accent, 14)
