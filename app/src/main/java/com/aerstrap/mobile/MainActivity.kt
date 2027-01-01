@@ -65,7 +65,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.9.1", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v1.0.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -473,7 +473,41 @@ class MainActivity : Activity() {
                         .summary()) } })
         leftColumn.addView(shizukuCard)
         refreshShizukuState()
-        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, shizukuCard, settingsCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
+        val optionsCard = card()
+        optionsCard.addView(cardTitle(
+            "▦ Options allowlist complètes",
+            "#D4AF37"))
+        optionsCard.addView(bodyText(
+            "Tous les flags autorisés."
+            + " Touchez pour ajouter"
+            + " la valeur par défaut."))
+        FastFlags.presets.values.flatMap { it.keys }.toSet().sorted()
+            .forEach { key ->
+            val def = FastFlags.presets.values
+                .firstNotNullOfOrNull { it[key] }
+                ?: "true"
+            optionsCard.addView(
+                neonButton(false, "#D4AF37")
+                .apply { text = detailedText(
+                    "● " + key,
+                    "Défaut : " + def)
+                setOnClickListener { try {
+                    val m = FastFlags.parse(
+                        editor.text.toString())
+                        .toMutableMap()
+                    m[key] = def
+                    editor.setText(
+                        FastFlags.toJson(m))
+                    refreshFlagTable()
+                    setState(
+                        "MODIFIÉ - NON APPLIQUÉ",
+                        key) }
+                    catch (e: Exception) {
+                    setState(
+                        "NON APPLIQUÉ - JSON",
+                        key) } } }) }
+        rightColumn.addView(optionsCard)
+        pageCards["Home"] = listOf(trustCard, stateCard, diagCard, launchCard, shizukuCard, optionsCard, settingsCard, presetCard, profileCard2, toggleCard, sliderCard, tableCard, systemCard, modsCard, editorCard, backupCard, profileCard, historyCard, logCard)
         pageCards["Game"] = listOf(
             launchCard, presetCard,
             toggleCard, editorCard)
@@ -521,7 +555,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.9.1 - État honnête :" +
+            "★ v1.0.0 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -592,7 +626,7 @@ class MainActivity : Activity() {
         taskbar.addView(chip(
             "● Prêt", "#D4AF37"))
         taskbar.addView(chip(
-            "★ v0.9.1", "#3A3A3A"))
+            "★ v1.0.0", "#3A3A3A"))
         outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
