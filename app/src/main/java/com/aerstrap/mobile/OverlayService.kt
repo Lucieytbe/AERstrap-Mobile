@@ -28,7 +28,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import org.json.JSONObject
+// JSON via FastFlags.toJson
 import kotlin.math.abs
 
 object OverlayControls {
@@ -129,14 +129,14 @@ root = layout
 wm.addView(layout, params)
 }
 private fun setStatus(msg: String) { handler.post { status.text = msg; status.visibility = View.VISIBLE; Toast.makeText(this, msg, Toast.LENGTH_LONG).show() } }
-private fun applyPreset(name: String) {
+private fun connectShizuku(): IUserService? { val latch = java.util.concurrent.CountDownLatch(1); var result: IUserService? = null; ShizukuBridge.bindUserService(this) { svc -> result = svc; latch.countDown() }; latch.await(8, java.util.concurrent.TimeUnit.SECONDS); return result }; private fun applyPreset(name: String) {
 setStatus("Application de " + name + "...")
 Thread {
 try {
-val svc = ShizukuBridge.connect(this)
+val svc = connectShizuku()
 if (svc == null) { setStatus("Shizuku non prêt. Ouvre AERstrap, autorise Shizuku, puis réessaie."); return@Thread }
 val flags = FastFlags.presets[name] ?: run { setStatus("Preset introuvable: " + name); return@Thread }
-val result = svc.writeClientSettings(FastFlags.toJson(flags))
+val result = svc.writeClientAppSettings(FastFlags.toJson(flags))
 setStatus(name + " : " + result + " Redémarre Roblox pour l'effet.")
 } catch (e: Exception) { setStatus("Échec " + name + " : " + (e.message ?: e.javaClass.simpleName)) }
 }.start()
