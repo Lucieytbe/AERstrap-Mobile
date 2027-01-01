@@ -94,6 +94,11 @@ class MainActivity : Activity() {
             setOnClickListener { readCurrent() }
         })
 
+        root.addView(Button(this).apply {
+            text = "Benchmarks"
+            setOnClickListener { runBenchmarks() }
+        })
+
         root.addView(log)
 
         setContentView(ScrollView(this).apply { addView(root) })
@@ -210,5 +215,24 @@ class MainActivity : Activity() {
                 }.start()
             }
         }
+    }
+
+    private fun runBenchmarks() {
+        val flags = try {
+            FastFlags.parse(editor.text.toString())
+        } catch (e: Exception) {
+            log.text = "Erreur JSON: " + e.message
+            return
+        }
+        log.text = "Benchmarks en cours..."
+        Thread {
+            val text = try {
+                "Benchmarks (" + flags.size + " flags)\n" +
+                    Benchmarks.summary(Benchmarks.runAll(flags))
+            } catch (e: Exception) {
+                "ERREUR benchmarks: " + e.message
+            }
+            runOnUiThread { log.text = text }
+        }.start()
     }
 }

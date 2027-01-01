@@ -86,3 +86,20 @@ class RobloxCheckTest {
         org.junit.Assert.assertEquals(listOf("C"), c.extra)
     }
 }
+
+class BenchmarksTest {
+    @org.junit.Test
+    fun measureCompteLesIterations() {
+        var count = 0
+        val r = Benchmarks.measure("test", 50) { count++ }
+        org.junit.Assert.assertEquals(50, r.iterations)
+        org.junit.Assert.assertTrue(count >= 50)
+        org.junit.Assert.assertTrue(r.summary().contains("µs/op"))
+    }
+
+    @org.junit.Test
+    fun perOpCalcule() {
+        val r = Benchmarks.Result("x", 100, 10.0)
+        org.junit.Assert.assertEquals(100.0, r.perOpUs, 0.001)
+    }
+}
