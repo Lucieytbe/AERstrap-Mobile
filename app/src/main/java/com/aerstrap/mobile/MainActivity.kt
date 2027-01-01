@@ -89,7 +89,7 @@ class MainActivity : Activity() {
         FastFlags.presets.forEach { entry ->
             val name = entry.key; val flags = entry.value
             val presetBtn = neonButton(name.contains("Ciel Gris"), "#C62828").apply {
-                text = detailedText(name + " - " + flags.size + " flag(s)", flags.entries.joinToString(", ") { it.key + "=" + it.value }.take(64))
+                text = detailedText(name + " - " + flags.size + " flag(s)", flags.entries.joinToString(10.toChar().toString()) { it.key + "=" + it.value }.take(64))
                 setOnClickListener {
                     editor.setText(FastFlags.toJson(flags))
                     record("Preset", name + " (" + flags.size + " flag(s))"); markActivePreset(name); setState("PRESET ACTIF - NON APPLIQUE", name + " charge, pas encore applique")
@@ -833,8 +833,7 @@ class MainActivity : Activity() {
             "Batterie : " + pct + " %",
             "Temp. batterie : " + temp
                 + " C")
-            .joinToString("
-")
+            .joinToString(10.toChar().toString())
         if (::sessionView.isInitialized)
             sessionView.text = listOf(
                 "Session en cours",
@@ -843,8 +842,7 @@ class MainActivity : Activity() {
                 "Historique : "
                     + store.history(100).size
                     + " entrees")
-                .joinToString("
-")
+                .joinToString(10.toChar().toString())
     }
     private fun sectionTitle(text: String): TextView = TextView(this).apply {
         this.text = text; textSize = 18f; setPadding(0, 28, 0, 8)
@@ -860,7 +858,7 @@ class MainActivity : Activity() {
         backupView.text = if (backups.isEmpty()) "Aucune sauvegarde locale. Une sauvegarde est aussi creee automatiquement avant chaque application."
             else backups.size.toString() + " sauvegarde(s) locale(s). Derniere : " + backups.first().name + " (" + backups.first().length() + " octets)"
         val lines = store.history()
-        historyView.text = if (lines.isEmpty()) "Aucun historique pour le moment." else lines.joinToString("\n")
+        historyView.text = if (lines.isEmpty()) "Aucun historique pour le moment." else lines.joinToString(10.toChar().toString())
     }
 
     private fun showLog(message: String) { runOnUiThread { log.text = message } }
