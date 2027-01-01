@@ -8,7 +8,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/Lucieytbe/AERstrap-Mobile/zipball/main -o repo.zip
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/zipball/${{ github.sha }} -o repo.zip
           unzip -q repo.zip
           SRC_DIR=$(find . -maxdepth 1 -type d -name 'Lucieytbe-AERstrap-Mobile-*' | head -n 1)
           test -n "$SRC_DIR"
@@ -29,9 +29,11 @@ jobs:
       - name: Build and test
         working-directory: ${{ env.SRC_DIR }}
         run: gradle --no-daemon assembleDebug testDebugUnitTest
+      - name: Rename APK
+        working-directory: ${{ env.SRC_DIR }}
+        run: cp app/build/outputs/apk/debug/app-debug.apk AERstrap.apk && ls -lh AERstrap.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AERstrap-Mobile-debug-apk
-          path: ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: AERstrap-apk
+          path: ${{ env.SRC_DIR }}/AERstrap.apk
