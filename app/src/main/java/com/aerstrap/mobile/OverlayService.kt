@@ -27,7 +27,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
+// Service foreground natif, sans dépendance AndroidX
 // JSON via FastFlags.toJson
 import kotlin.math.abs
 
@@ -49,7 +49,7 @@ a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 }
 }
 fun start(c: Context) {
-if (canDraw(c)) ContextCompat.startForegroundService(c, Intent(c, OverlayService::class.java))
+if (canDraw(c)) { val i = Intent(c, OverlayService::class.java); if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i) }
 }
 fun stop(c: Context) { c.stopService(Intent(c, OverlayService::class.java)) }
 }
