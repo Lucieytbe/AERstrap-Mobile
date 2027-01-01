@@ -15,7 +15,7 @@ class ProfileStoreTest {
     }
 
     @Test fun profilAllerRetour() {
-        val flags = mapOf("FFlagDebugSkyGray" to "true", "DFIntTaskSchedulerTargetFps" to "60")
+        val flags = mapOf("FFlagDebugSkyGray" to "true", "DFIntDebugFRMQualityLevelOverride" to "2")
         val decoded = ProfileCodec.decode(ProfileCodec.encode("Test", flags, 123L))
         assertEquals("Test", decoded.name)
         assertEquals(flags, decoded.flags)
