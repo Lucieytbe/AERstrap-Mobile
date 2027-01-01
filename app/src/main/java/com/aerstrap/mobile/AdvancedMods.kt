@@ -101,7 +101,7 @@ object AdvancedMods {
             val on = !prefs.getBoolean("overlay_fps", true)
             prefs.edit().putBoolean("overlay_fps", on).apply()
             if (on && OverlayControls.canDraw(activity)) OverlayControls.start(activity)
-            if (on && !OverlayControls.canDraw(activity)) OverlayControls.request(activity)
+            if (on && !OverlayControls.canDraw(activity)) OverlayControls.requestOverlay(activity)
             toast(activity, if (on) "Overlay FPS activé : ouvre la bulle AER" else "Overlay FPS coupé")
             setState(true, "Overlay FPS " + if (on) "activé (mesure AERstrap/écran, pas Roblox)" else "coupé") })
         card.addView(button("🧱 Textures personnalisées (allowlist)") { textureDialog(activity, editor, setState) })
@@ -113,7 +113,7 @@ object AdvancedMods {
                 v.text.contains("Textures personnalisées") -> { v.isEnabled = true; v.alpha = 1f; v.setOnClickListener { textureDialog(activity, editor, setState) } }
                 v.text.contains("Overlay FPS") -> { v.isEnabled = true; v.alpha = 1f; v.setOnClickListener {
                     prefs.edit().putBoolean("overlay_fps", true).apply()
-                    if (OverlayControls.canDraw(activity)) OverlayControls.start(activity) else OverlayControls.request(activity)
+                    if (OverlayControls.canDraw(activity)) OverlayControls.start(activity) else OverlayControls.requestOverlay(activity)
                     toast(activity, "Overlay FPS honnête activé") } }
                 v.text.contains("Thèmes avancés") -> { v.isEnabled = true; v.alpha = 1f; v.setOnClickListener { themeDialog(activity, prefs) } } }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }
@@ -130,7 +130,7 @@ object AdvancedMods {
         for ((k, v) in changes) if (v == null) flags.remove(k) else flags[k] = v
         editor.setText(FastFlags.toJson(FastFlags.filtered(flags))) }
 
-    private fun textureDialog(activity: Activity, editor: EditText, setState: (Boolean, String) -> Unit) {
+    fun textureDialog(activity: Activity, editor: EditText, setState: (Boolean, String) -> Unit) {
         val options: List<Pair<String, Map<String, Any?>>> = listOf(
             "Textures basses (0) + herbe coupée" to textureLow(),
             "Textures moyennes-basses (1), herbe 24/0" to mapOf("DFFlagTextureQualityOverrideEnabled" to true, "DFIntTextureQualityOverride" to 1, "FIntFRMMaxGrassDistance" to 24, "FIntFRMMinGrassDistance" to 0),
@@ -149,7 +149,7 @@ object AdvancedMods {
                 toast(activity, "Éditeur mis à jour : " + options[i].first) }
             .setNegativeButton("Fermer", null).show() }
 
-    private fun themeDialog(activity: Activity, prefs: android.content.SharedPreferences) {
+    fun themeDialog(activity: Activity) { themeDialog(activity, activity.getSharedPreferences("aerstrap", Context.MODE_PRIVATE)) }     private fun themeDialog(activity: Activity, prefs: android.content.SharedPreferences) {
         AlertDialog.Builder(activity).setTitle("Thème avancé AERstrap")
             .setItems(themes.map { it.name }.toTypedArray()) { _, i ->
                 prefs.edit().putInt("theme_index", i).apply(); applyTheme(activity, themes[i])
