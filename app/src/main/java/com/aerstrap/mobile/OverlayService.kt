@@ -60,7 +60,8 @@ private var root: LinearLayout? = null
 private lateinit var menu: LinearLayout
 private lateinit var status: TextView
 private lateinit var params: WindowManager.LayoutParams
-private val handler = Handler(Looper.getMainLooper())
+private val handler = Handler(Looper.getMainLooper()); private var fpsText: TextView? = null; private var lastFrameNs = 0L; private var emaMs = 0.0; private var lastUiMs = 0L; private val frameCallback = object : android.view.Choreographer.FrameCallback { override fun doFrame(t: Long) { if (lastFrameNs > 0) { val ms = (t - lastFrameNs) / 1000000.0; if (ms in 1.0..250.0) emaMs = if (emaMs == 0.0) ms else emaMs * 0.9 + ms * 0.1 }; lastFrameNs = t; val now = System.currentTimeMillis(); if (now - lastUiMs >= 500) { lastUiMs = now; updateFpsText() }; android.view.Choreographer.getInstance().postFrameCallback(this) } }; private fun updateFpsText() { val tv = fpsText ?: return; if (!getSharedPreferences("aerstrap", MODE_PRIVATE).getBoolean("overlay_fps", true)) { tv.text = "Overlay FPS coupé dans AERstrap"; return }; @Suppress("DEPRECATION") val hz = wm.defaultDisplay.refreshRate; val fps = if (emaMs > 0) 1000.0 / emaMs else 0.0; tv.text = String.format(java.util.Locale.FRANCE, "Écran %.0f Hz • AERstrap %.1f ms/frame (≈%.0f i/s mesurés dans AERstrap)
+FPS Roblox : non mesuré (Android ne le donne pas à AERstrap)", hz, emaMs, fps) }
 private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 override fun onBind(intent: Intent?): IBinder? = null
 override fun onCreate() {
@@ -107,7 +108,7 @@ menu.addView(smallButton("Ultra") { applyPreset("Ultra low-end") })
 menu.addView(smallButton("Ciel Gris") { applyPreset("Ciel Gris") })
 menu.addView(smallButton("Ouvrir Roblox") { openRoblox() })
 menu.addView(smallButton("Fermer") { stopSelf() })
-menu.addView(status)
+menu.addView(status); fpsText = TextView(this).apply { text = "Mesure écran…"; textSize = 11f; setTextColor(Color.parseColor("#FFE082")); setPadding(dp(6), dp(4), dp(6), dp(4)) }; menu.addView(fpsText); android.view.Choreographer.getInstance().postFrameCallback(frameCallback)
 layout.addView(bubble); layout.addView(menu)
 params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
 params.gravity = Gravity.TOP or Gravity.START; params.x = dp(10); params.y = dp(110)
@@ -149,6 +150,6 @@ override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = ST
 override fun onDestroy() {
 root?.let { try { wm.removeView(it) } catch (e: Exception) { } }
 root = null
-super.onDestroy()
+android.view.Choreographer.getInstance().removeFrameCallback(frameCallback); super.onDestroy()
 }
 }
