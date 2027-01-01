@@ -1,4 +1,6 @@
 package com.aerstrap.mobile
+import android.content.Intent
+import android.net.Uri
 
 import android.app.Activity
 import android.os.Bundle
@@ -10,12 +12,17 @@ import android.widget.TextView
 import java.io.File
 
 class MainActivity : Activity() {
+    private lateinit var store: LocalStore
+    private lateinit var backupView: TextView
+    private lateinit var historyView: TextView
+    private var pendingProfileJson: String? = null
     private lateinit var diagnosticView: TextView
     private lateinit var editor: EditText
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        store = LocalStore(filesDir)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -48,6 +55,8 @@ class MainActivity : Activity() {
             setText(FastFlags.toJson(FastFlags.presets["Stable 60 A21s"]!!))
         }
 
+        root.addView(sectionTitle("1. Choisir un preset"))
+        root.addView(TextView(this).apply { text = "Test Ciel Gris = 1 seul flag (FFlagDebugSkyGray), pour verifier si Roblox applique les flags sans autre changement." })
         FastFlags.presets.forEach { entry ->
             val name = entry.key
             val flags = entry.value
@@ -55,6 +64,7 @@ class MainActivity : Activity() {
                 text = name
                 setOnClickListener {
                     editor.setText(FastFlags.toJson(flags))
+                        record("Preset", name + " (" + flags.size + " flag(s))")
                 }
             })
         }
@@ -99,7 +109,19 @@ class MainActivity : Activity() {
             setOnClickListener { runBenchmarks() }
         })
 
+        root.addView(sectionTitle("2. Sauvegarde et restauration ClientAppSettings"))
+        backupView = TextView(this); root.addView(backupView)
+        root.addView(Button(this).apply { text = "Sauvegarder ClientAppSettings actuel"; setOnClickListener { backupCurrent() } })
+        root.addView(Button(this).apply { text = "Restaurer la derniere sauvegarde (verification)"; setOnClickListener { restoreLatest() } })
+        root.addView(sectionTitle("3. Profil : import / export"))
+        root.addView(Button(this).apply { text = "Exporter le profil (JSON)"; setOnClickListener { exportProfile() } })
+        root.addView(Button(this).apply { text = "Importer un profil (JSON)"; setOnClickListener { importProfile() } })
+        root.addView(sectionTitle("4. Historique local"))
+        historyView = TextView(this); root.addView(historyView)
+        root.addView(Button(this).apply { text = "Effacer l'historique"; setOnClickListener { store.clearHistory(); refreshStoreViews() } })
+        root.addView(sectionTitle("Journal"))
         root.addView(log)
+        refreshStoreViews()
 
         setContentView(ScrollView(this).apply { addView(root) })
         refreshDiagnostic()
