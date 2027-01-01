@@ -42,3 +42,27 @@ class FastFlagsValidateTest {
         org.junit.Assert.assertTrue(v.summary().contains("BLOQUÉ"))
     }
 }
+
+class FastFlagsAllowlistTest {
+    @org.junit.Test
+    fun valeurVideBloque() {
+        val key = FastFlags.allowlist.first()
+        val v = FastFlags.validate(mapOf(key to ""))
+        org.junit.Assert.assertFalse(v.valid)
+        org.junit.Assert.assertTrue(v.summary().contains("valeur vide"))
+    }
+
+    @org.junit.Test
+    fun filteredRetireLesInconnus() {
+        val key = FastFlags.allowlist.first()
+        val out = FastFlags.filtered(mapOf(key to "true", "Inconnu" to "1"))
+        org.junit.Assert.assertEquals(setOf(key), out.keys)
+    }
+
+    @org.junit.Test
+    fun tousLesPresetsSontValides() {
+        FastFlags.presets.values.forEach { flags ->
+            org.junit.Assert.assertTrue(FastFlags.validate(flags).valid)
+        }
+    }
+}

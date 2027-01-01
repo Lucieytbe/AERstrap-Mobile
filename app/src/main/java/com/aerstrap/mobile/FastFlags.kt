@@ -44,26 +44,42 @@ object FastFlags{
 
     data class Validation(
         val allowedKeys: List<String>,
-        val unknownKeys: List<String>
+        val unknownKeys: List<String>,
+        val errors: List<String> = emptyList()
     ) {
         val valid: Boolean
-            get() = unknownKeys.isEmpty() && allowedKeys.isNotEmpty()
+            get() = errors.isEmpty() && unknownKeys.isEmpty() && allowedKeys.isNotEmpty()
 
         fun summary(): String {
-            return if (valid) {
-                "Validation allowlist : OK (" + allowedKeys.size + " flags)"
-            } else if (allowedKeys.isEmpty() && unknownKeys.isEmpty()) {
-                "Validation allowlist : aucun flag"
-            } else {
-                "Validation allowlist : BLOQUÉ, hors allowlist : " +
-                    unknownKeys.joinToString(", ")
+            if (valid) {
+                return "Validation allowlist : OK (" + allowedKeys.size + " flags)"
             }
+            val reasons = mutableListOf<String>()
+            if (allowedKeys.isEmpty() && unknownKeys.isEmpty()) {
+                reasons.add("aucun flag")
+            }
+            if (unknownKeys.isNotEmpty()) {
+                reasons.add("hors allowlist : " + unknownKeys.joinToString(", "))
+            }
+            reasons.addAll(errors)
+            return "Validation allowlist : BLOQUÉ, " + reasons.joinToString(" ; ")
         }
     }
 
     fun validate(flags: Map<String, String>): Validation {
         val allowed = flags.keys.filter { k -> k in allowlist }
         val unknown = flags.keys.filter { k -> k !in allowlist }
-        return Validation(allowedKeys = allowed, unknownKeys = unknown)
+        val errors = mutableListOf<String>()
+        flags.forEach { entry ->
+            if (entry.key.isBlank()) errors.add("clé vide")
+            if (entry.value.isBlank()) {
+                errors.add("valeur vide pour " + entry.key)
+            }
+        }
+        return Validation(allowed, unknown, errors)
+    }
+
+    fun filtered(flags: Map<String, String>): Map<String, String> {
+        return flags.filterKeys { k -> k in allowlist }
     }
 }

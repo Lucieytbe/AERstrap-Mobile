@@ -67,9 +67,9 @@ class MainActivity : Activity() {
             text = "Vérifier les FastFlags"
             setOnClickListener {
                 log.text = try {
-                    FastFlags.check(
-                        FastFlags.parse(editor.text.toString())
-                    ).joinToString("\n")
+                    val flags = FastFlags.parse(editor.text.toString())
+                    FastFlags.validate(flags).summary() + "\n" +
+                        FastFlags.check(flags).joinToString("\n")
                 } catch (e: Exception) {
                     "Erreur JSON: " + e.message
                 }
