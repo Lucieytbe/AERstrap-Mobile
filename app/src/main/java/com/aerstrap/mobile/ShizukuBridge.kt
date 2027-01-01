@@ -1,6 +1,9 @@
 package com.aerstrap.mobile
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.ServiceConnection
+import android.os.IBinder
 import android.content.pm.PackageManager
 import rikka.shizuku.Shizuku
 
@@ -70,4 +73,53 @@ object ShizukuBridge {
             Shizuku.requestPermission(code)
         }
     }
+
+    private var userService: IUserService? = null
+    private var userServiceArgs: Shizuku.UserServiceArgs? = null
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            userService = if (binder != null && binder.pingBinder()) {
+                IUserService.Stub.asInterface(binder)
+            } else {
+                null
+            }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            userService = null
+        }
+    }
+
+    fun bindUserService(context: Context): Boolean {
+        if (!permissionGranted()) return false
+        if (userService != null) return true
+        val args = Shizuku.UserServiceArgs(
+            ComponentName(context, UserService::class.java)
+        )
+            .daemon(false)
+            .processNameSuffix("userservice")
+            .debuggable(true)
+            .version(1)
+        userServiceArgs = args
+        return try {
+            Shizuku.bindUserService(args, connection)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun unbindUserService() {
+        val args = userServiceArgs ?: return
+        try {
+            Shizuku.unbindUserService(args, connection, true)
+        } catch (e: Exception) {
+            // Service déjà arrêté.
+        }
+        userService = null
+        userServiceArgs = null
+    }
+
+    fun userService(): IUserService? = userService
 }
