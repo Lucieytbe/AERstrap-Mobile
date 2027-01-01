@@ -64,7 +64,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v0.7.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v0.8.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -355,7 +355,7 @@ class MainActivity : Activity() {
                 dp(88),
                 ViewGroup.LayoutParams.MATCH_PARENT)
             }
-        sideRail.addView(bodyText("☰ MENU"))
+        sideRail.addView(bodyText("☰ EXPLORATEUR"))
         sideRail.addView(
             navBtn("⌂ Accueil", "Home"))
         sideRail.addView(
@@ -367,7 +367,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v0.7.0 - État honnête :" +
+            "★ v0.8.0 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -392,6 +392,23 @@ class MainActivity : Activity() {
                 0,
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 1f) })
+        val titleBar = LinearLayout(this)
+            .apply { orientation =
+                LinearLayout.HORIZONTAL
+            setBackgroundColor(c("#1F1F1F"))
+            setPadding(dp(12), dp(6),
+                dp(12), dp(6)) }
+        titleBar.addView(bodyText(
+            "■ Fenêtre principale"
+            + "  -  grand écran paysage"))
+        titleBar.addView(bodyText("   "))
+        listOf("—", "▢", "✕").forEach { sym ->
+            val b = chip(sym, "#3A3A3A")
+            b.alpha = 0.6f
+            b.contentDescription =
+                "Bouton fenêtre décoratif"
+            titleBar.addView(b) }
+        outer.addView(titleBar)
         outer.addView(contentRow)
         val bottomNav = LinearLayout(this)
             .apply {
@@ -410,6 +427,19 @@ class MainActivity : Activity() {
                 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0) }
             bottomNav.addView(b) }
+        val taskbar = LinearLayout(this)
+            .apply { orientation =
+                LinearLayout.HORIZONTAL
+            setBackgroundColor(c("#202020"))
+            setPadding(dp(12), dp(4),
+                dp(12), dp(4)) }
+        taskbar.addView(chip(
+            "▦ Démarrer", "#C62828"))
+        taskbar.addView(chip(
+            "● Prêt", "#D4AF37"))
+        taskbar.addView(chip(
+            "★ v0.8.0", "#3A3A3A"))
+        outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
             neonButton(true, "#C62828").apply {
