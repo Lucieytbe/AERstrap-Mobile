@@ -30,36 +30,36 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         store = LocalStore(filesDir)
 
-        window.statusBarColor = c("#070B14"); window.navigationBarColor = c("#070B14")
+        window.statusBarColor = c("#050505"); window.navigationBarColor = c("#050505")
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(c("#070B14"))
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(c("#050505"))
             setPadding(dp(16), dp(18), dp(16), dp(24))
         }
         // En-tete
         val header = card().apply { background = gradient() }
-        header.addView(TextView(this).apply { text = "AERstrap"; textSize = 32f; setTextColor(c("#FFFFFF")); typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) })
-        header.addView(TextView(this).apply { text = "FastFlags Roblox - Android sans root - Shizuku"; textSize = 14f; setTextColor(c("#EAF6FF")); setPadding(0, dp(2), 0, dp(12)) })
+        header.addView(TextView(this).apply { text = "AERSTRAP"; textSize = 34f; setTextColor(c("#FFFFFF")); typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) })
+        header.addView(TextView(this).apply { text = "ROYAL BOOST FPS - FastFlags Roblox - Shizuku"; textSize = 14f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("v0.3.0", "#FFFFFF")); chips.addView(chip("NEON UI", "#FFFFFF")); chips.addView(chip("A21s", "#FFFFFF"))
+        chips.addView(chip("v0.3.1", "#FFFFFF")); chips.addView(chip("ROYAL BOOST", "#FFFFFF")); chips.addView(chip("A21s", "#FFFFFF"))
         header.addView(chips); root.addView(header)
         // Diagnostic
-        val diagCard = card(); diagCard.addView(cardTitle("DIAGNOSTIC", "#69F0AE"))
+        val diagCard = card(); diagCard.addView(cardTitle("DIAGNOSTIC", "#FFD54F"))
         diagnosticView = monoText(); diagCard.addView(diagnosticView)
-        diagCard.addView(neonButton(true).apply { text = "Actualiser le diagnostic"; setOnClickListener { refreshDiagnostic() } })
-        diagCard.addView(neonButton().apply { text = "Demander la permission Shizuku"; setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
+        diagCard.addView(neonButton(true, "#FFD54F").apply { text = "Actualiser le diagnostic"; setOnClickListener { refreshDiagnostic() } })
+        diagCard.addView(neonButton(false, "#FFD54F").apply { text = "Demander la permission Shizuku"; setOnClickListener { ShizukuBridge.requestPermission(); refreshDiagnostic() } })
         root.addView(diagCard)
         // Presets
-        val presetCard = card(); presetCard.addView(cardTitle("1 - PRESETS", "#00E5FF"))
+        val presetCard = card(); presetCard.addView(cardTitle("1 - PRESETS", "#FF2A2A"))
         presetCard.addView(bodyText("Test Ciel Gris = 1 seul flag (FFlagDebugSkyGray), pour verifier si Roblox applique les flags sans autre changement."))
         editor = EditText(this).apply {
             minLines = 10; gravity = Gravity.TOP; textSize = 13.5f; typeface = Typeface.MONOSPACE
-            setTextColor(c("#C7F9FF")); setHintTextColor(c("#5B6B87")); hint = "{ }"
-            background = rounded("#070D1A", "#26314D", 12); setPadding(dp(12), dp(12), dp(12), dp(12))
+            setTextColor(c("#FFE9A8")); setHintTextColor(c("#9A7B4F")); hint = "{ }"
+            background = rounded("#0D0606", "#8A6D1F", 12); setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         FastFlags.presets.forEach { entry ->
             val name = entry.key; val flags = entry.value
-            presetCard.addView(neonButton(name.contains("Ciel Gris")).apply {
+            presetCard.addView(neonButton(name.contains("Ciel Gris"), "#FF2A2A").apply {
                 text = name + "  -  " + flags.size + " flag(s)"
                 setOnClickListener {
                     editor.setText(FastFlags.toJson(flags))
@@ -70,45 +70,45 @@ class MainActivity : Activity() {
         }
         root.addView(presetCard)
         // Editeur + actions
-        val editorCard = card(); editorCard.addView(cardTitle("2 - EDITEUR JSON", "#B388FF"))
+        val editorCard = card(); editorCard.addView(cardTitle("2 - EDITEUR JSON", "#FFC400"))
         editor.setText(FastFlags.toJson(FastFlags.presets.getValue("Stable 60 A21s")))
         editorCard.addView(editor)
-        editorCard.addView(neonButton().apply { text = "Valider JSON / allowlist"; setOnClickListener {
+        editorCard.addView(neonButton(false, "#FFC400").apply { text = "Valider JSON / allowlist"; setOnClickListener {
             try { val flags = FastFlags.parse(editor.text.toString()); log.text = FastFlags.validate(flags).summary() }
             catch (e: Exception) { log.text = "JSON invalide : " + e.message }
         } })
-        editorCard.addView(neonButton(true).apply { text = "Appliquer (sauvegarde auto avant)"; setOnClickListener { applyHybrid() } })
-        editorCard.addView(neonButton().apply { text = "Verifier Roblox installe"; setOnClickListener {
+        editorCard.addView(neonButton(true, "#FFC400").apply { text = "Appliquer (sauvegarde auto avant)"; setOnClickListener { applyHybrid() } })
+        editorCard.addView(neonButton(false, "#FFC400").apply { text = "Verifier Roblox installe"; setOnClickListener {
             log.text = RobloxCheck.status(this@MainActivity).summary() + "\n" + ShizukuBridge.diagnostic(this@MainActivity).summary()
             refreshDiagnostic()
         } })
-        editorCard.addView(neonButton().apply { text = "Lire ClientAppSettings actuel"; setOnClickListener { readCurrent() } })
-        editorCard.addView(neonButton().apply { text = "Benchmarks CPU / memoire / stockage"; setOnClickListener { runBenchmarks() } })
+        editorCard.addView(neonButton(false, "#FFC400").apply { text = "Lire ClientAppSettings actuel"; setOnClickListener { readCurrent() } })
+        editorCard.addView(neonButton(false, "#FFC400").apply { text = "Benchmarks CPU / memoire / stockage"; setOnClickListener { runBenchmarks() } })
         root.addView(editorCard)
         // Sauvegarde
-        val backupCard = card(); backupCard.addView(cardTitle("3 - SAUVEGARDE / RESTAURATION", "#FFCC80"))
+        val backupCard = card(); backupCard.addView(cardTitle("3 - SAUVEGARDE / RESTAURATION", "#FFD54F"))
         backupView = bodyText(""); backupCard.addView(backupView)
-        backupCard.addView(neonButton(true).apply { text = "Sauvegarder ClientAppSettings actuel"; setOnClickListener { backupCurrent() } })
-        backupCard.addView(neonButton().apply { text = "Restaurer la derniere sauvegarde (verification)"; setOnClickListener { restoreLatest() } })
+        backupCard.addView(neonButton(true, "#FFD54F").apply { text = "Sauvegarder ClientAppSettings actuel"; setOnClickListener { backupCurrent() } })
+        backupCard.addView(neonButton(false, "#FFD54F").apply { text = "Restaurer la derniere sauvegarde (verification)"; setOnClickListener { restoreLatest() } })
         root.addView(backupCard)
         // Profil
-        val profileCard = card(); profileCard.addView(cardTitle("4 - PROFIL IMPORT / EXPORT", "#FF80AB"))
+        val profileCard = card(); profileCard.addView(cardTitle("4 - PROFIL IMPORT / EXPORT", "#FF5252"))
         profileCard.addView(bodyText("Profil JSON aerstrap-profile v1. Les flags hors allowlist sont refuses a l'import."))
-        profileCard.addView(neonButton().apply { text = "Exporter le profil (JSON)"; setOnClickListener { exportProfile() } })
-        profileCard.addView(neonButton().apply { text = "Importer un profil (JSON)"; setOnClickListener { importProfile() } })
+        profileCard.addView(neonButton(false, "#FF5252").apply { text = "Exporter le profil (JSON)"; setOnClickListener { exportProfile() } })
+        profileCard.addView(neonButton(false, "#FF5252").apply { text = "Importer un profil (JSON)"; setOnClickListener { importProfile() } })
         root.addView(profileCard)
         // Historique
-        val historyCard = card(); historyCard.addView(cardTitle("5 - HISTORIQUE LOCAL", "#82B1FF"))
+        val historyCard = card(); historyCard.addView(cardTitle("5 - HISTORIQUE LOCAL", "#FFC400"))
         historyView = monoText(); historyCard.addView(historyView)
-        historyCard.addView(neonButton().apply { text = "Effacer l'historique"; setOnClickListener { store.clearHistory(); refreshStoreViews() } })
+        historyCard.addView(neonButton(false, "#FFC400").apply { text = "Effacer l'historique"; setOnClickListener { store.clearHistory(); refreshStoreViews() } })
         root.addView(historyCard)
         // Journal
-        val logCard = card(); logCard.addView(cardTitle("JOURNAL", "#00E5FF"))
+        val logCard = card(); logCard.addView(cardTitle("JOURNAL", "#FFC400"))
         log = monoText(); log.text = "Pret. Choisis un preset, valide, puis Appliquer."; logCard.addView(log)
         root.addView(logCard)
         refreshStoreViews()
         refreshDiagnostic()
-        setContentView(ScrollView(this).apply { setBackgroundColor(c("#070B14")); isFillViewport = true; addView(root) })
+        setContentView(ScrollView(this).apply { setBackgroundColor(c("#050505")); isFillViewport = true; addView(root) })
         refreshDiagnostic()
     }
 
@@ -123,7 +123,7 @@ class MainActivity : Activity() {
         val summary = ShizukuBridge.diagnostic(this).summary()
         diagnosticView.text = summary
         val ok = summary.contains("autorise", true) || summary.contains("pret", true) || summary.contains("actif", true)
-        diagnosticView.setTextColor(c(if (ok) "#69F0AE" else "#FFCC80"))
+        diagnosticView.setTextColor(c(if (ok) "#FFD54F" else "#FFD54F"))
     }
 
     private fun applyHybrid() {
@@ -258,48 +258,48 @@ class MainActivity : Activity() {
     private fun rounded(fill: String, stroke: String, radius: Int): GradientDrawable =
         GradientDrawable().apply { setColor(c(fill)); setStroke(dp(1), c(stroke)); cornerRadius = dp(radius).toFloat() }
     private fun gradient(): GradientDrawable = GradientDrawable(
-        GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(c("#00C2FF"), c("#7C4DFF"), c("#FF2EA6"))
+        GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(c("#FF1744"), c("#B71C1C"), c("#FFC400"))
     ).apply { cornerRadius = dp(14).toFloat() }
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded("#111827", "#26314D", 18)
+        background = rounded("#160B0B", "#8A6D1F", 18)
         setPadding(dp(16), dp(16), dp(16), dp(16))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(14) }
         elevation = dp(4).toFloat()
     }
-    private fun cardTitle(text: String, accent: String = "#00E5FF"): TextView = TextView(this).apply {
+    private fun cardTitle(text: String, accent: String = "#FFC400"): TextView = TextView(this).apply {
         this.text = text; textSize = 17f; setTextColor(c("#FFFFFF"))
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         setPadding(0, 0, 0, dp(4))
-        background = rounded("#0B1220", accent, 10)
+        background = rounded("#1A0D0D", accent, 10)
         setPadding(dp(12), dp(8), dp(12), dp(8))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(10) }
     }
     private fun bodyText(text: String): TextView = TextView(this).apply {
-        this.text = text; textSize = 14f; setTextColor(c("#AAB6CC")); setLineSpacing(0f, 1.25f)
+        this.text = text; textSize = 14f; setTextColor(c("#E8DCC0")); setLineSpacing(0f, 1.25f)
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
     }
     private fun monoText(): TextView = TextView(this).apply {
-        textSize = 13.5f; setTextColor(c("#C7F9FF")); typeface = Typeface.MONOSPACE; setLineSpacing(0f, 1.3f)
-        background = rounded("#070D1A", "#1E2A44", 12); setPadding(dp(12), dp(12), dp(12), dp(12))
+        textSize = 13.5f; setTextColor(c("#FFE9A8")); typeface = Typeface.MONOSPACE; setLineSpacing(0f, 1.3f)
+        background = rounded("#0D0606", "#8A6D1F", 12); setPadding(dp(12), dp(12), dp(12), dp(12))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }
     }
     private fun chip(text: String, accent: String): TextView = TextView(this).apply {
         this.text = text; textSize = 12f; setTextColor(c(accent))
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        background = rounded("#0B1220", accent, 20); setPadding(dp(12), dp(5), dp(12), dp(5))
+        background = rounded("#1A0D0D", accent, 20); setPadding(dp(12), dp(5), dp(12), dp(5))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { rightMargin = dp(8) }
     }
-    private fun neonButton(primary: Boolean = false): Button = Button(this).apply {
+    private fun neonButton(primary: Boolean = false, accent: String = "#FFC400"): Button = Button(this).apply {
         isAllCaps = false; textSize = 15f; minHeight = dp(54); gravity = Gravity.CENTER
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        setTextColor(c("#FFFFFF"))
-        background = if (primary) gradient() else rounded("#1B2438", "#33456B", 14)
+        setTextColor(c(if (primary || accent == "#FF2A2A" || accent == "#FF5252") "#FFFFFF" else "#140A00"))
+        background = if (primary) gradient() else rounded(accent, accent, 14)
         stateListAnimator = null; elevation = dp(3).toFloat()
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(8) }
