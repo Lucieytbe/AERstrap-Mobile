@@ -65,7 +65,7 @@ class MainActivity : Activity() {
         val header = card().apply { background = gradient() }
                 header.addView(TextView(this).apply { text = "Optimisation FastFlags vérifiable - Shizuku - paysage 16:9"; textSize = 13f; setTextColor(c("#FFF3D6")); setPadding(0, dp(2), 0, dp(12)) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        chips.addView(chip("★ v1.0.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
+        chips.addView(chip("★ v1.1.0", "#FFFFFF")); chips.addView(chip("Vérifié par relecture", "#FFFFFF")); chips.addView(chip("Sans root - 16:9", "#FFFFFF"))
         header.addView(chips)
         stateBadge = chip("ETAT : NON VERIFIE", "#D4AF37").apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) } }
         header.addView(stateBadge)
@@ -409,7 +409,7 @@ class MainActivity : Activity() {
             .apply { text = detailedText(
                 "⚿ CONNECTER SHIZUKU",
                 "Installer - démarrer - autoriser")
-            textSize = 20f; minHeight = dp(84)
+            textSize = 20f; minHeight = dp(48)
             setOnClickListener {
                 val d =
                     ShizukuBridge.diagnostic(
@@ -555,7 +555,7 @@ class MainActivity : Activity() {
         sideRail.addView(
             navBtn("★ FastFlags", "FastFlags"))
         sideRail.addView(bodyText(
-            "★ v1.0.0 - État honnête :" +
+            "★ v1.1.0 - État honnête :" +
             " relu ou non vérifié."))
         val outer = LinearLayout(this).apply {
             orientation =
@@ -626,7 +626,7 @@ class MainActivity : Activity() {
         taskbar.addView(chip(
             "● Prêt", "#D4AF37"))
         taskbar.addView(chip(
-            "★ v1.0.0", "#3A3A3A"))
+            "★ v1.1.0", "#3A3A3A"))
         outer.addView(taskbar)
         outer.addView(bottomNav)
         outer.addView(
@@ -635,7 +635,7 @@ class MainActivity : Activity() {
                 "★ EXPLOSER LES PERFORMANCES",
                 "Ultra Low-End - backup -" +
                 " appliquer - relire - Roblox")
-            textSize = 22f; minHeight = dp(84); setTextColor(c("#000000"))
+            textSize = 16f; minHeight = dp(48); setTextColor(c("#000000"))
             layoutParams =
                 LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -646,7 +646,7 @@ class MainActivity : Activity() {
                 explodePerformances() } })
         refreshFlagTable(); refreshSystem()
         showPage("Home")
-        setContentView(outer); fun compactTree(v: View) { if (v is TextView) { val sp = v.textSize / resources.displayMetrics.scaledDensity; v.textSize = maxOf(10f, sp * 0.85f) }; v.setPadding((v.paddingLeft * 0.6f).toInt(), (v.paddingTop * 0.6f).toInt(), (v.paddingRight * 0.6f).toInt(), (v.paddingBottom * 0.6f).toInt()); if (v is Button) { v.minHeight = dp(36); v.minimumHeight = dp(36) }; if (v is EditText) { v.minLines = 5 }; val lp = v.layoutParams; if (lp is ViewGroup.MarginLayoutParams) { lp.topMargin = (lp.topMargin * 0.6f).toInt(); lp.bottomMargin = (lp.bottomMargin * 0.6f).toInt(); lp.leftMargin = (lp.leftMargin * 0.6f).toInt(); lp.rightMargin = (lp.rightMargin * 0.6f).toInt() }; if (v is ViewGroup) { for (i in 0 until v.childCount) compactTree(v.getChildAt(i)) } }; compactTree(outer); val topCard = card(); topCard.setPadding(dp(8), dp(6), dp(8), dp(6)); val cielRow = LinearLayout(this); cielRow.orientation = LinearLayout.HORIZONTAL; cielRow.gravity = Gravity.CENTER_VERTICAL; var updatingSwitch = false; val cielSwitch = Switch(this); cielSwitch.text = "☁ CIEL GRIS"; cielSwitch.textSize = 15f; cielSwitch.setTextColor(Color.WHITE); cielSwitch.typeface = Typeface.DEFAULT_BOLD; cielSwitch.isChecked = FastFlags.parse(editor.text.toString()).containsKey("FFlagDebugSkyGray"); cielSwitch.setOnCheckedChangeListener { _, on -> if (!updatingSwitch) { val m = FastFlags.parse(editor.text.toString()); if (on) { m["FFlagDebugSkyGray"] = "true"; markActivePreset("Ciel Gris") } else { m.remove("FFlagDebugSkyGray") }; editor.setText(FastFlags.toJson(m)); applyHybrid() } }; cielRow.addView(cielSwitch, LinearLayout.LayoutParams(0, dp(44), 1f)); val ultraBtn = neonButton(true, "#7C3AED"); ultraBtn.text = "Ultra"; ultraBtn.textSize = 13f; ultraBtn.setOnClickListener { editor.setText(FastFlags.toJson(FastFlags.presets["Ultra low-end"] ?: emptyMap())); markActivePreset("Ultra low-end"); updatingSwitch = true; cielSwitch.isChecked = true; updatingSwitch = false; applyHybrid() }; cielRow.addView(ultraBtn, LinearLayout.LayoutParams(dp(84), dp(40))); topCard.addView(cielRow); val quickRow = LinearLayout(this); quickRow.orientation = LinearLayout.HORIZONTAL; fun quick(label: String, action: () -> Unit): Button { val b = neonButton(false, "#2563EB"); b.text = label; b.textSize = 11f; b.minHeight = dp(36); b.minimumHeight = dp(36); b.setPadding(dp(4), 0, dp(4), 0); b.setOnClickListener { action() }; return b }; val overlayBtn = quick(if (OverlayControls.canDraw(this)) "Overlay ▶" else "Overlay: autoriser") { if (!OverlayControls.canDraw(this)) { OverlayControls.requestOverlay(this); statusView.text = "Autorise l'affichage par-dessus les autres applis, reviens ici, puis touche Overlay." } else { if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7); OverlayControls.start(this); statusView.text = "Overlay démarré : bulle AER flottante au-dessus des applis." } }; quickRow.addView(overlayBtn, LinearLayout.LayoutParams(0, dp(38), 1f)); val battBtn = quick(if (OverlayControls.batteryExempt(this)) "Batterie ✓" else "Batterie: libérer") { OverlayControls.requestBattery(this); statusView.text = "Autorise AERstrap sans optimisation batterie pour éviter l'économie d'énergie." }; quickRow.addView(battBtn, LinearLayout.LayoutParams(0, dp(38), 1f)); val stopBtn = quick("Overlay ✕") { OverlayControls.stop(this) }; quickRow.addView(stopBtn, LinearLayout.LayoutParams(dp(84), dp(38))); topCard.addView(quickRow); val topParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); topParams.topMargin = dp(6); topParams.bottomMargin = dp(6); topCard.layoutParams = topParams; leftColumn.addView(topCard, 1); if (OverlayControls.canDraw(this)) OverlayControls.start(this)
+        setContentView(outer); fun compactTree(v: View) { if (v is TextView) { val sp = v.textSize / resources.displayMetrics.scaledDensity; v.textSize = maxOf(10f, sp * 0.85f) }; v.setPadding((v.paddingLeft * 0.6f).toInt(), (v.paddingTop * 0.6f).toInt(), (v.paddingRight * 0.6f).toInt(), (v.paddingBottom * 0.6f).toInt()); if (v is Button) { v.minHeight = dp(36); v.minimumHeight = dp(36) }; if (v is EditText) { v.minLines = 5 }; val lp = v.layoutParams; if (lp is ViewGroup.MarginLayoutParams) { lp.topMargin = (lp.topMargin * 0.6f).toInt(); lp.bottomMargin = (lp.bottomMargin * 0.6f).toInt(); lp.leftMargin = (lp.leftMargin * 0.6f).toInt(); lp.rightMargin = (lp.rightMargin * 0.6f).toInt() }; if (v is ViewGroup) { for (i in 0 until v.childCount) compactTree(v.getChildAt(i)) } }; compactTree(outer); val topCard = card(); topCard.setPadding(dp(8), dp(6), dp(8), dp(6)); val cielRow = LinearLayout(this); cielRow.orientation = LinearLayout.HORIZONTAL; cielRow.gravity = Gravity.CENTER_VERTICAL; var updatingSwitch = false; val cielSwitch = Switch(this); cielSwitch.text = "☁ CIEL GRIS"; cielSwitch.textSize = 15f; cielSwitch.setTextColor(Color.WHITE); cielSwitch.typeface = Typeface.DEFAULT_BOLD; cielSwitch.isChecked = FastFlags.parse(editor.text.toString()).containsKey("FFlagDebugSkyGray"); cielSwitch.setOnCheckedChangeListener { _, on -> if (!updatingSwitch) { val m = FastFlags.parse(editor.text.toString()).toMutableMap(); if (on) { m["FFlagDebugSkyGray"] = "true"; markActivePreset("Ciel Gris") } else { m.remove("FFlagDebugSkyGray") }; editor.setText(FastFlags.toJson(m)); applyHybrid() } }; cielRow.addView(cielSwitch, LinearLayout.LayoutParams(0, dp(44), 1f)); val ultraBtn = neonButton(true, "#7C3AED"); ultraBtn.text = "Ultra"; ultraBtn.textSize = 13f; ultraBtn.setOnClickListener { editor.setText(FastFlags.toJson(FastFlags.presets["Ultra low-end"] ?: emptyMap())); markActivePreset("Ultra low-end"); updatingSwitch = true; cielSwitch.isChecked = true; updatingSwitch = false; applyHybrid() }; cielRow.addView(ultraBtn, LinearLayout.LayoutParams(dp(48), dp(40))); topCard.addView(cielRow); val quickRow = LinearLayout(this); quickRow.orientation = LinearLayout.HORIZONTAL; fun quick(label: String, action: () -> Unit): Button { val b = neonButton(false, "#2563EB"); b.text = label; b.textSize = 11f; b.minHeight = dp(36); b.minimumHeight = dp(36); b.setPadding(dp(4), 0, dp(4), 0); b.setOnClickListener { action() }; return b }; val overlayBtn = quick(if (OverlayControls.canDraw(this)) "Overlay ▶" else "Overlay: autoriser") { if (!OverlayControls.canDraw(this)) { OverlayControls.requestOverlay(this); setState("OVERLAY", "Autorise l'affichage par-dessus les autres applis, reviens ici, puis touche Overlay.") } else { if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7); OverlayControls.start(this); setState("OVERLAY", "Overlay démarré : bulle AER flottante au-dessus des applis.") } }; quickRow.addView(overlayBtn, LinearLayout.LayoutParams(0, dp(38), 1f)); val battBtn = quick(if (OverlayControls.batteryExempt(this)) "Batterie ✓" else "Batterie: libérer") { OverlayControls.requestBattery(this); setState("BATTERIE", "Autorise AERstrap sans optimisation batterie pour éviter l'économie d'énergie.") }; quickRow.addView(battBtn, LinearLayout.LayoutParams(0, dp(38), 1f)); val stopBtn = quick("Overlay ✕") { OverlayControls.stop(this) }; quickRow.addView(stopBtn, LinearLayout.LayoutParams(dp(48), dp(38))); topCard.addView(quickRow); val topParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); topParams.topMargin = dp(6); topParams.bottomMargin = dp(6); topCard.layoutParams = topParams; leftColumn.addView(topCard, 1); if (OverlayControls.canDraw(this)) OverlayControls.start(this)
         refreshDiagnostic()
     }
 
