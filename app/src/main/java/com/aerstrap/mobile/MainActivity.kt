@@ -309,8 +309,8 @@ class MainActivity : Activity() {
             "Overlay FPS", "Thèmes avancés")
             .forEach { name ->
             val row = neonButton(false, "#D4AF37").apply { text = detailedText(name,
-                "Actif en 1.2.0",
-                "Ouvrir") }
+                "Actif en 1.2.0 - Ouvrir") }
+                // ouvrir
             row.alpha = 1f
             row.isEnabled = true
             for (i in 0 until row.childCount) {
