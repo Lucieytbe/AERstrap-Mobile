@@ -127,7 +127,7 @@ object AdvancedMods {
 
     private fun editFlags(editor: EditText, changes: Map<String, Any?>) {
         val flags = FastFlags.parse(editor.text.toString()).toMutableMap()
-        for ((k, v) in changes) if (v == null) flags.remove(k) else flags[k] = v
+        for ((k, v) in changes) if (v == null) flags.remove(k) else flags[k] = v.toString()
         editor.setText(FastFlags.toJson(FastFlags.filtered(flags))) }
 
     fun textureDialog(activity: Activity, editor: EditText, setState: (Boolean, String) -> Unit) {
